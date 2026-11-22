@@ -2,10 +2,10 @@
 
 Projet 2 : Module de gestion de la scolarité
 
-##Infos sur le groupe
-**Nom du groupe : Groupe 4**
+## Infos sur le groupe
+**Nom du groupe :** Groupe 4
 
-##Membres du groupe
+## Membres du groupe
 -IDRISSOU	Hachmir
 -KOTODJA	Princilia Staliste Mahoussi
 -EGBO	Mahounan Hermann
@@ -17,7 +17,7 @@ Projet 2 : Module de gestion de la scolarité
 -TCHANVOEDOU	Guigo Igor
 -da-MATHA SANT’ANNA	Gaël Ignacio
 
-##Technologies
+## Technologies
 -PHP (Laravel)
 -React
 -API REST
