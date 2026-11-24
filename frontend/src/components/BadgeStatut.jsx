@@ -1,24 +1,20 @@
-const styles = {
-  paye: { background: '#dcfce7', color: '#166534', texte: 'Payé' },
-  partiel: { background: '#fef9c3', color: '#854d0e', texte: 'Partiel' },
-  impaye: { background: '#fee2e2', color: '#991b1b', texte: 'Impayé' },
+const statuts = {
+  paye: { classe: 'badge-vert', texte: 'Payé' },
+  partiel: { classe: 'badge-orange', texte: 'Partiel' },
+  impaye: { classe: 'badge-rouge', texte: 'Impayé' },
+
+  // Statuts ajoutés pour les autres pages (ils correspondent à la BDD)
+  actif: { classe: 'badge-vert', texte: 'Actif' },
+  reussi: { classe: 'badge-vert', texte: 'Réussi' },
+  valide: { classe: 'badge-vert', texte: 'Validé' },
+  en_attente: { classe: 'badge-jaune', texte: 'En attente' },
+  echoue: { classe: 'badge-rouge', texte: 'Échoué' },
+  demande: { classe: 'badge-bleu', texte: 'Demandé' },
+  refuse: { classe: 'badge-rouge', texte: 'Refusé' },
 }
 
-export default function BadgeStatut({ statut }) {
-  const s = styles[statut] || { background: '#e2e8f0', color: '#334155', texte: statut }
+export default function BadgeStatut({ statut, libelle }) {
+  const s = statuts[statut] || { classe: 'badge-bleu', texte: statut }
 
-  return (
-    <span
-      style={{
-        background: s.background,
-        color: s.color,
-        padding: '4px 12px',
-        borderRadius: 999,
-        fontSize: 13,
-        fontWeight: 'bold',
-      }}
-    >
-      {s.texte}
-    </span>
-  )
+  return <span className={'badge ' + s.classe}>{libelle || s.texte}</span>
 }

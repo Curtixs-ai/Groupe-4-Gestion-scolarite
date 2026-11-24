@@ -1,0 +1,21 @@
+// DONNÉES FICTIVES, pour la maquette uniquement.
+// Elles seront remplacées par les vraies données de l'API plus tard.
+
+export const enfants = [
+  { id: 1, matricule: 'MAT-0001', nom: 'Yao', prenom: 'Komlan', classe: '6ème A', statut: 'ancien', inscrit_le: '12/09/2025', paye: 750000, reste: 50000, echeance: '30/12/2025', etat: 'partiel' },
+  { id: 2, matricule: 'MAT-0002', nom: 'Tessou', prenom: 'Grâce', classe: '5ème B', statut: 'nouveau', inscrit_le: '10/11/2025', paye: 600000, reste: 100000, echeance: '31/01/2026', etat: 'partiel' },
+]
+
+export const classes = ['6ème A', '6ème B', '5ème A', '5ème B', '4ème A', '3ème A']
+
+export const activites = [
+  { id: 1, titre: 'Paiement effectué', date: '12/11/2025 à 14:30', badge: '+ 15 000 FCFA', statut: 'reussi' },
+  { id: 2, titre: 'Remboursement traité', date: '10/11/2025', badge: 'Validé', statut: 'valide' },
+  { id: 3, titre: "Rappel d'échéance", date: '08/11/2025', badge: 'Rappel', statut: 'en_attente' },
+]
+
+// Met un nombre au format « 750 000 FCFA »
+export const montant = (n) => n.toLocaleString('fr-FR') + ' FCFA'
+
+// Initiales d'un enfant (« YK »), en attendant les photos
+export const initiales = (e) => (e.prenom[0] + e.nom[0]).toUpperCase()

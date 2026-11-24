@@ -1,16 +1,11 @@
-export default function Banniere({ titre, sousTitre }) {
+export default function Banniere({ titre, sousTitre, icone, image = '/banniere.jpg' }) {
   return (
-    <div
-      style={{
-        background: '#1e3a8a',
-        color: 'white',
-        padding: '24px 28px',
-        borderRadius: 12,
-        marginBottom: 24,
-      }}
-    >
-      <h1 style={{ margin: 0 }}>{titre}</h1>
-      {sousTitre && <p style={{ margin: '8px 0 0' }}>{sousTitre}</p>}
+    <div className="banniere" style={{ '--image': `url(${image})` }}>
+      {icone && <div className="banniere-icone">{icone}</div>}
+      <div>
+        <h1>{titre}</h1>
+        {sousTitre && <p>{sousTitre}</p>}
+      </div>
     </div>
   )
 }
