@@ -11,20 +11,22 @@ export default function AdminLayout() {
   }
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh' }}>
-      <aside style={{ width: 220, padding: 20, background: '#f1f5f9' }}>
+    <div className="layout">
+      <aside className="menu">
         <h2>EduGestion</h2>
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <NavLink to="/admin">Tableau de bord</NavLink>
-          <NavLink to="/admin/eleves">Élèves</NavLink>
-          <NavLink to="/admin/classes">Classes</NavLink>
-          <NavLink to="/admin/utilisateurs">Utilisateurs</NavLink>
-        </nav>
-        <p style={{ marginTop: 30 }}>{user?.nom}</p>
-        <button onClick={handleLogout}>Déconnexion</button>
+        <NavLink to="/admin" end>Tableau de bord</NavLink>
+        <NavLink to="/admin/utilisateurs">Utilisateurs</NavLink>
+        <NavLink to="/admin/classes">Classes</NavLink>
+        <NavLink to="/admin/parametres">Paramètres</NavLink>
+        <NavLink to="/admin/statistiques">Statistiques</NavLink>
+
+        <div className="bas">
+          <p>{user?.nom}</p>
+          <button onClick={handleLogout}>Déconnexion</button>
+        </div>
       </aside>
 
-      <main style={{ flex: 1, padding: 20 }}>
+      <main className="contenu">
         <Outlet />
       </main>
     </div>

@@ -28,3 +28,61 @@ a {
   color: var(--bleu);
   text-decoration: none;
 }
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.menu {
+  width: 230px;
+  background: var(--bleu-fonce);
+  color: white;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.menu h2 {
+  padding: 0 12px 16px;
+  font-size: 20px;
+}
+
+.menu a {
+  color: white;
+  padding: 10px 12px;
+  border-radius: 8px;
+  opacity: 0.85;
+}
+
+.menu a:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.menu a.active {
+  background: var(--bleu);
+  opacity: 1;
+  font-weight: bold;
+}
+
+.menu .bas {
+  margin-top: auto;
+  padding: 12px;
+  font-size: 14px;
+}
+
+.menu button {
+  margin-top: 8px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: transparent;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.contenu {
+  flex: 1;
+  padding: 24px;
+}

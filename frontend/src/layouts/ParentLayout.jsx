@@ -11,19 +11,23 @@ export default function ParentLayout() {
   }
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh' }}>
-      <aside style={{ width: 220, padding: 20, background: '#f1f5f9' }}>
+    <div className="layout">
+      <aside className="menu">
         <h2>EduGestion</h2>
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <NavLink to="/parent">Accueil</NavLink>
-          <NavLink to="/parent/enfants">Mes enfants</NavLink>
-          <NavLink to="/parent/paiements">Paiements</NavLink>
-        </nav>
-        <p style={{ marginTop: 30 }}>{user?.nom}</p>
-        <button onClick={handleLogout}>Déconnexion</button>
+        <NavLink to="/parent" end>Tableau de bord</NavLink>
+        <NavLink to="/parent/enfants">Mes enfants</NavLink>
+        <NavLink to="/parent/paiements">Mes paiements</NavLink>
+        <NavLink to="/parent/remboursements">Remboursements</NavLink>
+        <NavLink to="/parent/notifications">Notifications</NavLink>
+        <NavLink to="/parent/profil">Mon profil</NavLink>
+
+        <div className="bas">
+          <p>{user?.nom}</p>
+          <button onClick={handleLogout}>Déconnexion</button>
+        </div>
       </aside>
 
-      <main style={{ flex: 1, padding: 20 }}>
+      <main className="contenu">
         <Outlet />
       </main>
     </div>

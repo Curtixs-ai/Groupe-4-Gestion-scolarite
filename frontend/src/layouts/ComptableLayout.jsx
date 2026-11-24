@@ -11,19 +11,24 @@ export default function ComptableLayout() {
   }
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh' }}>
-      <aside style={{ width: 220, padding: 20, background: '#f1f5f9' }}>
+    <div className="layout">
+      <aside className="menu">
         <h2>EduGestion</h2>
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <NavLink to="/comptable">Tableau de bord</NavLink>
-          <NavLink to="/comptable/paiements">Paiements</NavLink>
-          <NavLink to="/comptable/eleves">Élèves</NavLink>
-        </nav>
-        <p style={{ marginTop: 30 }}>{user?.nom}</p>
-        <button onClick={handleLogout}>Déconnexion</button>
+        <NavLink to="/comptable" end>Tableau de bord</NavLink>
+        <NavLink to="/comptable/paiements">Paiements</NavLink>
+        <NavLink to="/comptable/frais">Frais</NavLink>
+        <NavLink to="/comptable/tranches">Tranches</NavLink>
+        <NavLink to="/comptable/remboursements">Remboursements</NavLink>
+        <NavLink to="/comptable/rappels">Rappels</NavLink>
+        <NavLink to="/comptable/statistiques">Statistiques</NavLink>
+
+        <div className="bas">
+          <p>{user?.nom}</p>
+          <button onClick={handleLogout}>Déconnexion</button>
+        </div>
       </aside>
 
-      <main style={{ flex: 1, padding: 20 }}>
+      <main className="contenu">
         <Outlet />
       </main>
     </div>
