@@ -5,6 +5,7 @@ import AdminLayout from '../layouts/AdminLayout'
 import Connexion from '../pages/Connexion'
 import Inscription from '../pages/Inscription'
 import ParentDashboard from '../pages/ParentDashboard'
+import MesEnfants from '../pages/MesEnfants'
 
 export default function AppRoutes() {
   return (
@@ -14,6 +15,7 @@ export default function AppRoutes() {
 
       <Route path="/parent" element={<ParentLayout />}>
         <Route index element={<ParentDashboard />} />
+        <Route path="enfants" element={<MesEnfants />} />
       </Route>
 
       <Route path="/comptable" element={<ComptableLayout />}>
