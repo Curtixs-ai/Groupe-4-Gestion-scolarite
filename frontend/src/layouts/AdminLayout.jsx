@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Users, School, Settings, BarChart3, LogOut, Menu, X } from 'lucide-react'
+import { LayoutDashboard, Users, School, Wallet , Settings, BarChart3, LogOut, Menu, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 const MENU = [
   { to: '/admin', libelle: 'Tableau de bord', icone: LayoutDashboard, end: true },
   { to: '/admin/utilisateurs', libelle: 'Utilisateurs', icone: Users },
   { to: '/admin/classes', libelle: 'Classes', icone: School },
+  { to: '/admin/frais', libelle: 'Frais scolaires', icone: Wallet },
   { to: '/admin/parametres', libelle: 'Paramètres', icone: Settings },
   { to: '/admin/statistiques', libelle: 'Statistiques', icone: BarChart3 },
 ]

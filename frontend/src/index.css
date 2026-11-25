@@ -315,3 +315,6 @@ a {
   .esp-fond { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 40; }
   .esp-contenu { padding: 16px; }
 }
+/* ===== Tarifs (admin) ===== */
+.tarif-input { width: 120px; padding: 6px 8px; border: 1px solid var(--bordure); border-radius: 8px; }
+.tarif-petit { width: 70px; }

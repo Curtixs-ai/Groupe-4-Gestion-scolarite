@@ -16,7 +16,7 @@ import Notifications from '../pages/Notifications'
 import MonProfil from '../pages/MonProfil'
 import ProtectedRoute from './ProtectedRoute'
 import ConnexionPersonnel from '../pages/ConnexionPersonnel'
-
+import AdminFrais from '../pages/AdminFrais'
 
 export default function AppRoutes() {
   return (
@@ -45,6 +45,7 @@ export default function AppRoutes() {
 
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<h1>Tableau de bord admin</h1>} />
+        <Route path="frais" element={<AdminFrais />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/connexion" />} />
