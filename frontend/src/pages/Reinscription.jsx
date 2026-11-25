@@ -5,8 +5,10 @@ import { enfants, classes } from '../data/exemples'
 
 // Renvoie la classe qui suit celle de l'enfant (ou la même si c'est la dernière)
 function classeSuivante(classe) {
-  const i = classes.indexOf(classe)
-  if (i === -1 || i === classes.length - 1) return classe
+  // On enlève la lettre de section : « 6ème A » devient « 6ème »
+  const base = classe.replace(/ [A-Z]$/, '')
+  const i = classes.indexOf(base)
+  if (i === -1 || i === classes.length - 1) return base
   return classes[i + 1]
 }
 

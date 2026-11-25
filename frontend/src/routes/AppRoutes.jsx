@@ -17,6 +17,8 @@ import MonProfil from '../pages/MonProfil'
 import ProtectedRoute from './ProtectedRoute'
 import ConnexionPersonnel from '../pages/ConnexionPersonnel'
 import AdminFrais from '../pages/AdminFrais'
+import ComptableDashboard from '../pages/ComptableDashboard'
+import ComptablePaiements from '../pages/ComptablePaiements'
 
 export default function AppRoutes() {
   return (
@@ -40,7 +42,8 @@ export default function AppRoutes() {
       </Route>
 
       <Route path="/comptable" element={<ComptableLayout />}>
-        <Route index element={<h1>Tableau de bord comptable</h1>} />
+        <Route index element={<ComptableDashboard />} />
+        <Route path="paiements" element={<ComptablePaiements />} />
       </Route>
 
       <Route path="/admin" element={<AdminLayout />}>

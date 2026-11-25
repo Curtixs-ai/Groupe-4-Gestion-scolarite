@@ -318,3 +318,11 @@ a {
 /* ===== Tarifs (admin) ===== */
 .tarif-input { width: 120px; padding: 6px 8px; border: 1px solid var(--bordure); border-radius: 8px; }
 .tarif-petit { width: 70px; }
+/* ===== Tableau de bord comptable ===== */
+.cpt-barre { height: 12px; background: var(--bordure); border-radius: 999px; overflow: hidden; margin: 10px 0; }
+.cpt-barre-remplie { height: 100%; background: var(--vert); border-radius: 999px; transition: width 0.4s; }
+.cpt-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 900px) { .cpt-deux { grid-template-columns: 1fr; } }
+/* ===== Paiements comptable ===== */
+.actions-ligne { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions-ligne .btn { padding: 6px 12px; font-size: 13px; }
