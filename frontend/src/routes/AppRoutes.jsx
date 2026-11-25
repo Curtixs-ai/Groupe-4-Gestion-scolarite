@@ -19,6 +19,7 @@ import ConnexionPersonnel from '../pages/ConnexionPersonnel'
 import AdminFrais from '../pages/AdminFrais'
 import ComptableDashboard from '../pages/ComptableDashboard'
 import ComptablePaiements from '../pages/ComptablePaiements'
+import ComptableRemboursements from '../pages/ComptableRemboursements'
 
 export default function AppRoutes() {
   return (
@@ -44,6 +45,7 @@ export default function AppRoutes() {
       <Route path="/comptable" element={<ComptableLayout />}>
         <Route index element={<ComptableDashboard />} />
         <Route path="paiements" element={<ComptablePaiements />} />
+        <Route path="remboursements" element={<ComptableRemboursements />} />
       </Route>
 
       <Route path="/admin" element={<AdminLayout />}>
