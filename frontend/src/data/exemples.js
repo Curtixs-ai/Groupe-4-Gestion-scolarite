@@ -29,3 +29,10 @@ export const tranches = [
   { id: 2, enfant_id: 2, libelle: 'Tranche 2', montant: 50000, echeance: '31/01/2026', statut: 'a_payer' },
   { id: 3, enfant_id: 2, libelle: 'Tranche 3', montant: 50000, echeance: '31/03/2026', statut: 'a_payer' },
 ]
+export const transactions = [
+  { id: 1, date: '23/11/2025', reference: 'EDG20251123-00147', enfant_id: 1, type: 'Scolarité', montant: 250000, statut: 'valide' },
+  { id: 2, date: '15/10/2025', reference: 'EDG20251015-00923', enfant_id: 2, type: 'Inscription', montant: 150000, statut: 'valide' },
+  { id: 3, date: '02/10/2025', reference: 'EDG20251002-00789', enfant_id: 1, type: 'Scolarité', montant: 250000, statut: 'en_attente' },
+  { id: 4, date: '20/09/2025', reference: 'EDG20250920-00632', enfant_id: 2, type: 'Frais généraux', montant: 100000, statut: 'valide' },
+  { id: 5, date: '14/09/2025', reference: 'EDG20250914-00421', enfant_id: 1, type: 'Scolarité', montant: 200000, statut: 'echoue' },
+]
