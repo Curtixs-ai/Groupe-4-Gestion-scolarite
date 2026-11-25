@@ -36,3 +36,13 @@ export const transactions = [
   { id: 4, date: '20/09/2025', reference: 'EDG20250920-00632', enfant_id: 2, type: 'Frais généraux', montant: 100000, statut: 'valide' },
   { id: 5, date: '14/09/2025', reference: 'EDG20250914-00421', enfant_id: 1, type: 'Scolarité', montant: 200000, statut: 'echoue' },
 ]
+export const motifs = [
+  'Paiement en double', 'Erreur de montant', 'Erreur de paiement',
+  'Problème technique', 'Raison personnelle',
+]
+
+export const demandes = [
+  { id: 1, reference: 'REF-20251120-0047', date: '20/11/2025', transaction_id: 1, motif: 'Paiement en double', montant: 250000, statut: 'en_attente' },
+  { id: 2, reference: 'REF-20251020-0031', date: '20/10/2025', transaction_id: 2, motif: 'Erreur de montant', montant: 150000, statut: 'rembourse' },
+  { id: 3, reference: 'REF-20250925-0012', date: '25/09/2025', transaction_id: 4, motif: 'Raison personnelle', montant: 100000, statut: 'refuse' },
+]

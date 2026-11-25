@@ -260,3 +260,7 @@ a {
 .hist-statut-valide { background: #dcfce7; color: #16a34a; }
 .hist-statut-en_attente { background: #fef3c7; color: #b45309; }
 .hist-statut-echoue { background: #fee2e2; color: #dc2626; }
+/* ===== Remboursements ===== */
+.hist-statut-rembourse { background: #dcfce7; color: #16a34a; }
+.hist-statut-refuse { background: #fee2e2; color: #dc2626; }
+.message-succes { background: #dcfce7; color: #16a34a; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 14px; }

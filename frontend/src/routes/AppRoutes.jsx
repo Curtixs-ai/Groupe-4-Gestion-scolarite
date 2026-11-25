@@ -10,6 +10,7 @@ import AjouterEnfant from '../pages/AjouterEnfant'
 import DetailsEleve from '../pages/DetailsEleve'
 import PaiementMomo from '../pages/PaiementMomo'
 import HistoriqueTransactions from '../pages/HistoriqueTransactions'
+import Remboursements from '../pages/Remboursements'
 
 
 export default function AppRoutes() {
@@ -25,6 +26,7 @@ export default function AppRoutes() {
         <Route path="enfants/:id" element={<DetailsEleve />} />
         <Route path="paiements" element={<PaiementMomo />} />
         <Route path="historique" element={<HistoriqueTransactions />} />
+        <Route path="remboursements" element={<Remboursements />} />
       </Route>
 
       <Route path="/comptable" element={<ComptableLayout />}>
