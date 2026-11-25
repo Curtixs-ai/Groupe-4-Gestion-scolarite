@@ -24,6 +24,7 @@ import ComptableRappels from '../pages/ComptableRappels'
 import ComptableStatistiques from '../pages/ComptableStatistiques'
 import ComptableTranches from '../pages/ComptableTranches'
 import ComptableFrais from '../pages/ComptableFrais'
+import AdminDashboard from '../pages/AdminDashboard'
 
 export default function AppRoutes() {
   return (
@@ -57,8 +58,9 @@ export default function AppRoutes() {
       </Route>
 
       <Route path="/admin" element={<AdminLayout />}>
-        <Route index element={<h1>Tableau de bord admin</h1>} />
+        <Route index element={<AdminDashboard />} />
         <Route path="frais" element={<AdminFrais />} />
+        
       </Route>
 
       <Route path="*" element={<Navigate to="/connexion" />} />
