@@ -20,7 +20,7 @@ export default function ChampCode({ value, onChange, placeholder, name }) {
         onClick={() => setVisible(!visible)}
         aria-label={visible ? 'Masquer' : 'Afficher'}
       >
-        {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+        {visible ? <Eye size={18} /> : <EyeOff size={18} />}
       </button>
     </div>
   )

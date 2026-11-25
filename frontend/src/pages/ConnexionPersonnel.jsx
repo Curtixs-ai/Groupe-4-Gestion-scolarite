@@ -37,9 +37,9 @@ export default function ConnexionPersonnel() {
             required
           />
         <ChampCode
-            placeholder="Code"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
+            placeholder="Mot de passe"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
           />
           <button type="submit" className="btn btn-principal">Se connecter</button>
         </form>
