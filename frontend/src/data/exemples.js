@@ -24,3 +24,8 @@ export const montant = (n) => n.toLocaleString('fr-FR') + ' FCFA'
 
 // Initiales d'un enfant (« YK »), en attendant les photos
 export const initiales = (e) => (e.prenom[0] + e.nom[0]).toUpperCase()
+export const tranches = [
+  { id: 1, enfant_id: 1, libelle: 'Tranche 3', montant: 50000, echeance: '30/12/2025', statut: 'a_payer' },
+  { id: 2, enfant_id: 2, libelle: 'Tranche 2', montant: 50000, echeance: '31/01/2026', statut: 'a_payer' },
+  { id: 3, enfant_id: 2, libelle: 'Tranche 3', montant: 50000, echeance: '31/03/2026', statut: 'a_payer' },
+]
