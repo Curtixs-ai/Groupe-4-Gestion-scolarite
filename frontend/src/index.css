@@ -186,3 +186,18 @@ a {
 .champ input:focus, .champ select:focus { outline: 2px solid var(--bleu-clair); border-color: var(--bleu); }
 .formulaire-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; }
 .message-erreur { color: var(--rouge); margin-bottom: 12px; }
+/* ===== Étapes (1 - 2 - 3) ===== */
+.etapes { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.etape { display: flex; align-items: center; gap: 10px; color: var(--texte-doux); font-size: 14px; }
+.etape-numero { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--bordure); background: white; font-weight: 700; }
+.etape-active { color: var(--bleu-fonce); font-weight: 700; }
+.etape-active .etape-numero { background: var(--bleu); border-color: var(--bleu); color: white; }
+.etape-trait { width: 60px; height: 2px; background: var(--bordure); }
+
+/* ===== Formulaire + aperçu ===== */
+.page-deux-colonnes { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+@media (max-width: 800px) { .page-deux-colonnes { grid-template-columns: 1fr; } }
+.apercu { background: var(--bleu-clair); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+.choix { display: flex; gap: 20px; font-weight: 400; color: var(--texte); }
+.choix label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.champ .choix input { padding: 0; border: none; }

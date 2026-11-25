@@ -6,7 +6,12 @@ export const enfants = [
   { id: 2, matricule: 'MAT-0002', nom: 'Tessou', prenom: 'Grâce', classe: '5ème B', statut: 'nouveau', inscrit_le: '10/11/2025', paye: 600000, reste: 100000, echeance: '31/01/2026', etat: 'partiel' },
 ]
 
-export const classes = ['6ème A', '6ème B', '5ème A', '5ème B', '4ème A', '3ème A']
+export const classes = [
+  'Maternelle 1', 'Maternelle 2', 'Maternelle 3',
+  'CI', 'CP', 'CE1', 'CE2', 'CM1', 'CM2',
+  '6ème', '5ème', '4ème', '3ème',
+  '2nde', '1ère', 'Terminale',
+]
 
 export const activites = [
   { id: 1, titre: 'Paiement effectué', date: '12/11/2025 à 14:30', badge: '+ 15 000 FCFA', statut: 'reussi' },
