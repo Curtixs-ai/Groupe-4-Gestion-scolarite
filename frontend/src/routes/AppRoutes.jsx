@@ -11,6 +11,9 @@ import DetailsEleve from '../pages/DetailsEleve'
 import PaiementMomo from '../pages/PaiementMomo'
 import HistoriqueTransactions from '../pages/HistoriqueTransactions'
 import Remboursements from '../pages/Remboursements'
+import Reinscription from '../pages/Reinscription'
+import Notifications from '../pages/Notifications'
+import MonProfil from '../pages/MonProfil'
 
 
 export default function AppRoutes() {
@@ -27,6 +30,9 @@ export default function AppRoutes() {
         <Route path="paiements" element={<PaiementMomo />} />
         <Route path="historique" element={<HistoriqueTransactions />} />
         <Route path="remboursements" element={<Remboursements />} />
+        <Route path="reinscription" element={<Reinscription />} />
+        <Route path="notifications" element={<Notifications />} />
+        <Route path="profil" element={<MonProfil />} />
       </Route>
 
       <Route path="/comptable" element={<ComptableLayout />}>

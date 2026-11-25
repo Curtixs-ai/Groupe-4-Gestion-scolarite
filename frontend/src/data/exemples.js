@@ -46,3 +46,10 @@ export const demandes = [
   { id: 2, reference: 'REF-20251020-0031', date: '20/10/2025', transaction_id: 2, motif: 'Erreur de montant', montant: 150000, statut: 'rembourse' },
   { id: 3, reference: 'REF-20250925-0012', date: '25/09/2025', transaction_id: 4, motif: 'Raison personnelle', montant: 100000, statut: 'refuse' },
 ]
+export const notificationsExemples = [
+  { id: 1, type: 'paiement', titre: 'Paiement reçu', message: 'Votre paiement de 50 000 FCFA a bien été reçu.', date: '24/11/2025', lu: false },
+  { id: 2, type: 'rappel', titre: 'Échéance proche', message: 'La 2ème tranche arrive à échéance dans 5 jours.', date: '23/11/2025', lu: false },
+  { id: 3, type: 'remboursement', titre: 'Remboursement traité', message: 'Votre demande REF-20251020-0031 a été acceptée.', date: '21/11/2025', lu: true },
+  { id: 4, type: 'inscription', titre: 'Inscription validée', message: "L'inscription de votre enfant a été validée.", date: '15/11/2025', lu: true },
+]
+export const parentExemple = { nom: 'Yao', prenom: 'Komlan', telephone: '0197000000', code: '1234' }

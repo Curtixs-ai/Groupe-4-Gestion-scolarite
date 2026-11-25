@@ -264,3 +264,11 @@ a {
 .hist-statut-rembourse { background: #dcfce7; color: #16a34a; }
 .hist-statut-refuse { background: #fee2e2; color: #dc2626; }
 .message-succes { background: #dcfce7; color: #16a34a; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 14px; }
+/* ===== Notifications ===== */
+.notif-entete { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.notif-liste { display: flex; flex-direction: column; gap: 10px; }
+.notif { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--bordure); border-radius: 12px; background: #fff; }
+.notif-nonlue { background: var(--bleu-clair); border-left: 4px solid var(--bleu); }
+.notif-icone { width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--bleu); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.notif-texte { flex: 1; }
+.notif-texte p { margin: 4px 0; font-size: 14px; }
