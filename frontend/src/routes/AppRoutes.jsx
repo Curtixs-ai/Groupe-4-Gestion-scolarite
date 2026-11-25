@@ -22,6 +22,8 @@ import ComptablePaiements from '../pages/ComptablePaiements'
 import ComptableRemboursements from '../pages/ComptableRemboursements'
 import ComptableRappels from '../pages/ComptableRappels'
 import ComptableStatistiques from '../pages/ComptableStatistiques'
+import ComptableTranches from '../pages/ComptableTranches'
+import ComptableFrais from '../pages/ComptableFrais'
 
 export default function AppRoutes() {
   return (
@@ -50,6 +52,8 @@ export default function AppRoutes() {
         <Route path="remboursements" element={<ComptableRemboursements />} />
         <Route path="rappels" element={<ComptableRappels />} />
         <Route path="statistiques" element={<ComptableStatistiques />} />
+        <Route path="tranches" element={<ComptableTranches />} />
+        <Route path="frais" element={<ComptableFrais />} />
       </Route>
 
       <Route path="/admin" element={<AdminLayout />}>

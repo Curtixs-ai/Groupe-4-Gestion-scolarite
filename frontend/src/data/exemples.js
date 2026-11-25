@@ -2,8 +2,8 @@
 // Elles seront remplacées par les vraies données de l'API plus tard.
 
 export const enfants = [
-  { id: 1, matricule: 'MAT-0001', nom: 'Yao', prenom: 'Komlan', classe: '6ème A', statut: 'ancien', inscrit_le: '12/09/2025', paye: 750000, reste: 50000, echeance: '30/12/2025', etat: 'partiel' },
-  { id: 2, matricule: 'MAT-0002', nom: 'Tessou', prenom: 'Grâce', classe: '5ème B', statut: 'nouveau', inscrit_le: '10/11/2025', paye: 600000, reste: 100000, echeance: '31/01/2026', etat: 'partiel' },
+  { id: 1, matricule: 'MAT-0001', nom: 'Yao', prenom: 'Komlan', classe: '6ème ', statut: 'ancien', inscrit_le: '12/09/2025', paye: 750000, reste: 50000, echeance: '30/12/2025', etat: 'partiel' },
+  { id: 2, matricule: 'MAT-0002', nom: 'Tessou', prenom: 'Grâce', classe: '5ème ', statut: 'nouveau', inscrit_le: '10/11/2025', paye: 600000, reste: 100000, echeance: '31/01/2026', etat: 'partiel' },
 ]
 
 export const classes = [
