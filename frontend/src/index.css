@@ -326,3 +326,6 @@ a {
 /* ===== Paiements comptable ===== */
 .actions-ligne { display: flex; gap: 8px; flex-wrap: wrap; }
 .actions-ligne .btn { padding: 6px 12px; font-size: 13px; }
+/* ===== Rappels ===== */
+.champ textarea { padding: 11px 12px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 14px; font-family: inherit; font-weight: 400; color: var(--texte); resize: vertical; }
+.champ textarea:focus { outline: 2px solid var(--bleu-clair); border-color: var(--bleu); }
