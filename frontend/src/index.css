@@ -272,3 +272,14 @@ a {
 .notif-icone { width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--bleu); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .notif-texte { flex: 1; }
 .notif-texte p { margin: 4px 0; font-size: 14px; }
+/* ===== Connexion / Inscription ===== */
+.auth-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu)); }
+.auth-carte { width: 100%; max-width: 420px; background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); }
+.auth-carte h1 { color: var(--bleu-fonce); margin: 0 0 4px; font-size: 24px; }
+.auth-carte form { display: flex; flex-direction: column; gap: 14px; margin-top: 18px; }
+.auth-pied { margin-top: 16px; text-align: center; font-size: 14px; color: var(--texte-doux); line-height: 1.8; }
+.auth-pied a { color: var(--bleu); font-weight: 600; }
+/* ===== Champ code avec œil ===== */
+.champ-code { position: relative; }
+.champ-code input { width: 100%; box-sizing: border-box; padding-right: 44px; }
+.champ-code-oeil { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--texte-doux); display: flex; padding: 4px; }

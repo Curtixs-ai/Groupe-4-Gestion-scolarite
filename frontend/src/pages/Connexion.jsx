@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import ChampCode from '../components/ChampCode'
 
 export default function Connexion() {
   const { login } = useAuth()
@@ -16,35 +17,37 @@ export default function Connexion() {
     try {
       const user = await login(telephone, code)
       navigate('/' + user.role)
-    } catch {
-      setErreur('Téléphone ou code incorrect.')
+    } catch (err) {
+      setErreur(err.response?.data?.message || err.message)
     }
   }
 
   return (
-    <div style={{ maxWidth: 360, margin: '80px auto', padding: 20 }}>
-      <h1>Connexion</h1>
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <input
-          type="tel"
-          placeholder="Numéro de téléphone"
-          value={telephone}
-          onChange={(e) => setTelephone(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          placeholder="Code"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          required
-        />
-        {erreur && <p style={{ color: 'red' }}>{erreur}</p>}
-        <button type="submit">Se connecter</button>
-      </form>
-      <p style={{ marginTop: 20 }}>
-        Pas encore de compte ? <Link to="/inscription">S'inscrire</Link>
-      </p>
+    <div className="auth-page">
+      <div className="auth-carte">
+        <h1>Espace parent</h1>
+        <p className="texte-doux">Connectez-vous avec votre téléphone et votre code.</p>
+        <form onSubmit={handleSubmit}>
+          {erreur && <p className="message-erreur">{erreur}</p>}
+          <input
+            type="tel"
+            placeholder="Numéro de téléphone"
+            value={telephone}
+            onChange={(e) => setTelephone(e.target.value)}
+            required
+          />
+         <ChampCode
+            placeholder="Code"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+          <button type="submit" className="btn btn-principal">Se connecter</button>
+        </form>
+        <p className="auth-pied">
+          Pas encore de compte ? <Link to="/inscription">S'inscrire</Link><br />
+          <Link to="/connexion-personnel">Accès personnel (comptable / admin)</Link>
+        </p>
+      </div>
     </div>
-  )
+  ) 
 }

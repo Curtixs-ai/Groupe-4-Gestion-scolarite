@@ -14,6 +14,8 @@ import Remboursements from '../pages/Remboursements'
 import Reinscription from '../pages/Reinscription'
 import Notifications from '../pages/Notifications'
 import MonProfil from '../pages/MonProfil'
+import ProtectedRoute from './ProtectedRoute'
+import ConnexionPersonnel from '../pages/ConnexionPersonnel'
 
 
 export default function AppRoutes() {
@@ -21,8 +23,9 @@ export default function AppRoutes() {
     <Routes>
       <Route path="/connexion" element={<Connexion />} />
       <Route path="/inscription" element={<Inscription />} />
+      <Route path="/connexion-personnel" element={<ConnexionPersonnel />} />
 
-      <Route path="/parent" element={<ParentLayout />}>
+      <Route path="/parent" element={<ProtectedRoute role="parent"><ParentLayout /></ProtectedRoute>}>
         <Route index element={<ParentDashboard />} />
         <Route path="enfants" element={<MesEnfants />} />
         <Route path="enfants/ajouter" element={<AjouterEnfant />} />
@@ -33,6 +36,7 @@ export default function AppRoutes() {
         <Route path="reinscription" element={<Reinscription />} />
         <Route path="notifications" element={<Notifications />} />
         <Route path="profil" element={<MonProfil />} />
+        
       </Route>
 
       <Route path="/comptable" element={<ComptableLayout />}>
