@@ -329,3 +329,18 @@ a {
 /* ===== Rappels ===== */
 .champ textarea { padding: 11px 12px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 14px; font-family: inherit; font-weight: 400; color: var(--texte); resize: vertical; }
 .champ textarea:focus { outline: 2px solid var(--bleu-clair); border-color: var(--bleu); }
+.cls-intro { color: var(--texte-doux); margin-bottom: 20px; }
+.cls-cycle { margin-bottom: 28px; }
+.cls-cycle h2 { font-size: 1.05rem; color: var(--bleu-fonce); margin-bottom: 12px; }
+.cls-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.cls-carte {
+  background: white;
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.cls-carte strong { color: var(--bleu-fonce); font-size: 1.1rem; }
+.cls-carte span { color: var(--texte-doux); font-size: 0.85rem; }

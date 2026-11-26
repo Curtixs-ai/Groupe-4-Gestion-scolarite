@@ -3,8 +3,14 @@ import { useAuth } from '../context/AuthContext'
 
 const ACCUEIL = { parent: '/parent', comptable: '/comptable', admin: '/admin' }
 
+// Pendant le développement : false = toutes les pages sont ouvertes.
+// À remettre à true avant la présentation et avant de fusionner.
+const PROTEGER = false
+
 export default function ProtectedRoute({ role, children }) {
   const { user } = useAuth()
+
+  if (!PROTEGER) return children
 
   if (!user) {
     return <Navigate to={role === 'parent' ? '/connexion' : '/connexion-personnel'} replace />

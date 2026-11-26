@@ -13,7 +13,7 @@ export default function ComptableRemboursements() {
   const [message, setMessage] = useState('')
 
   // Retrouve l'élève à partir de la transaction de la demande
-  const nomEleve = (d) => {
+  const nomEnfant = (d) => {
     const t = transactions.find((x) => x.id === d.transaction_id)
     const e = t ? enfants.find((x) => x.id === t.enfant_id) : null
     return e ? e.prenom + ' ' + e.nom : ''
@@ -116,7 +116,7 @@ export default function ComptableRemboursements() {
                 <tr key={d.id}>
                   <td>{d.reference}</td>
                   <td>{d.date}</td>
-                  <td>{nomEleve(d)}</td>
+                  <td>{nomEnfant(d)}</td>
                   <td>{d.motif}</td>
                   <td>{montant(d.montant)}</td>
                   <td>
