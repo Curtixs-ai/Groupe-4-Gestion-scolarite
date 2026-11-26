@@ -8,7 +8,7 @@ const SIMULATION = true
 // Comptes du personnel simulés
 const PERSONNEL = [
   { email: 'comptable@edugestion.bj', password: 'comptable123', nom: 'Comptable', role: 'comptable' },
-  { email: 'admin@edugestion.bj', password: 'admin123', nom: 'Administrateur', role: 'admin' },
+  { email: 'admin@edugestion.bj', password: 'admin123', nom: 'Administrateur', role: 'administrateur' },
 ]
 
 function lire(cle, defaut) {
@@ -42,7 +42,7 @@ export function AuthProvider({ children }) {
       saveSession(data)
       return data.user
     }
-    const res = await api.post('/parent/login', { telephone, code })
+    const res = await api.post('/login', { telephone, mot_de_passe: code })
     saveSession(res.data)
     return res.data.user
   }
@@ -60,7 +60,7 @@ export function AuthProvider({ children }) {
       saveSession(data)
       return data.user
     }
-    const res = await api.post('/parent/register', { nom, telephone, code })
+    const res = await api.post('/register', { nom, telephone, mot_de_passe: code })
     saveSession(res.data)
     return res.data.user
   }
@@ -74,16 +74,16 @@ export function AuthProvider({ children }) {
       saveSession(data)
       return data.user
     }
-    const res = await api.post('/staff/login', { email, password })
+    const res = await api.post('/login-personnel', { email, mot_de_passe: password })
     saveSession(res.data)
     return res.data.user
   }
-
   const logout = () => {
+    if (!SIMULATION) api.post('/logout').catch(() => {})
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     setUser(null)
-  }
+}
 
   return (
     <AuthContext.Provider value={{ user, login, register, loginStaff, logout }}>

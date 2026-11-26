@@ -28,7 +28,7 @@ export default function AdminDashboard() {
         <div className="hist-stat"><span>Total encaissé</span><strong>{montant(encaisse)}</strong></div>
         <div className="hist-stat"><span>Taux de recouvrement</span><strong>{taux} %</strong></div>
         <div className="hist-stat">
-          <span>Classes avec tarifs fixés</span>
+          <span>Cycles avec frais fixés</span>
           <strong>{classesFixees} / {tarifs.length}</strong>
         </div>
       </div>

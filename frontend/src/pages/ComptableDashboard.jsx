@@ -54,14 +54,14 @@ export default function ComptableDashboard() {
         <div className="hist-stat"><span>Paiements en attente</span><strong>{paiementsEnAttente}</strong></div>
         <div className="hist-stat"><span>Remboursements à traiter</span><strong>{demandesEnAttente}</strong></div>
         <div className="hist-stat">
-          <span>Classes avec tarifs fixés</span>
+          <span>Cycles avec tarifs fixés</span>
           <strong>{classesAvecTarif} / {tarifs.length}</strong>
         </div>
       </div>
 
       {classesAvecTarif === 0 && (
         <p className="message-erreur">
-          L'administrateur n'a pas encore fixé les tarifs. Les frais ne peuvent pas être appliqués.
+          L'administrateur n'a pas encore fixé les frais. Ils ne peuvent pas être appliqués.
         </p>
       )}
 

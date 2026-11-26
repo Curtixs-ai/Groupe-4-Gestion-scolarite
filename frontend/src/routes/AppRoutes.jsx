@@ -60,7 +60,7 @@ export default function AppRoutes() {
         <Route path="frais" element={<ComptableFrais />} />
       </Route>
 
-      <Route path="/admin" element={<ProtectedRoute role="admin"><AdminLayout /></ProtectedRoute>}>
+      <Route path="/admin" element={<ProtectedRoute role="administrateur"><AdminLayout /></ProtectedRoute>}>
         <Route index element={<AdminDashboard />} />
         <Route path="frais" element={<AdminFrais />} />
         <Route path="classes" element={<AdminClasses />} />

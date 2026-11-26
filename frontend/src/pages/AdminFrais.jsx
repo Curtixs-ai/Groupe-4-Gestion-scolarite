@@ -8,15 +8,14 @@ export default function AdminFrais() {
   const [liste, setListe] = useState(lireTarifs)
   const [erreur, setErreur] = useState('')
   const [succes, setSucces] = useState('')
-
-  function modifier(classe, champ, valeur) {
-    setSucces('')
-    setListe(liste.map((t) => (t.classe === classe ? { ...t, [champ]: valeur } : t)))
-  }
+  function modifier(cycle, champ, valeur) {
+  setSucces('')
+  setListe(liste.map((t) => (t.cycle === cycle ? { ...t, [champ]: valeur } : t)))
+}
 
   function enregistrer() {
     const convertie = liste.map((t) => ({
-      classe: t.classe,
+      cycle: t.cycle,
       inscription: Number(t.inscription),
       reinscription: Number(t.reinscription),
       scolarite: Number(t.scolarite),
@@ -31,7 +30,7 @@ export default function AdminFrais() {
         t.tranches > 10
     )
     if (invalide) {
-      setErreur('Vérifiez la classe « ' + invalide.classe + ' » : montants positifs, tranches entre 1 et 10.')
+      setErreur('Vérifiez le cycle « ' + invalide.cycle + ' » : montants positifs, tranches entre 1 et 10.')
       setSucces('')
       return
     }
@@ -52,7 +51,7 @@ export default function AdminFrais() {
     <div>
       <Banniere
         titre="Frais scolaires"
-        sousTitre="Fixez les prix de chaque classe. Le comptable veillera à leur application."
+        sousTitre="Fixez les prix de chaque cycle. Le comptable veillera à leur application."
         icone={<Wallet size={28} />}
       />
 
@@ -64,7 +63,7 @@ export default function AdminFrais() {
           <table className="hist-table">
             <thead>
               <tr>
-                <th>Classe</th>
+                <th>Cycle</th>
                 <th>Inscription (FCFA)</th>
                 <th>Réinscription (FCFA)</th>
                 <th>Scolarité (FCFA)</th>
@@ -74,15 +73,15 @@ export default function AdminFrais() {
             </thead>
             <tbody>
               {liste.map((t) => (
-                <tr key={t.classe}>
-                  <td><strong>{t.classe}</strong></td>
+                <tr key={t.cycle}>
+                  <td><strong>{t.cycle}</strong></td>
                   <td>
                     <input
                       className="tarif-input"
                       type="number"
                       min="0"
                       value={t.inscription}
-                      onChange={(e) => modifier(t.classe, 'inscription', e.target.value)}
+                      onChange={(e) => modifier(t.cycle, 'inscription', e.target.value)}
                     />
                   </td>
                   <td>
@@ -91,7 +90,7 @@ export default function AdminFrais() {
                       type="number"
                       min="0"
                       value={t.reinscription}
-                      onChange={(e) => modifier(t.classe, 'reinscription', e.target.value)}
+                      onChange={(e) => modifier(t.cycle, 'reinscription', e.target.value)}
                     />
                   </td>
                   <td>
@@ -100,7 +99,7 @@ export default function AdminFrais() {
                       type="number"
                       min="0"
                       value={t.scolarite}
-                      onChange={(e) => modifier(t.classe, 'scolarite', e.target.value)}
+                      onChange={(e) => modifier(t.cycle, 'scolarite', e.target.value)}
                     />
                   </td>
                   <td>
@@ -110,7 +109,7 @@ export default function AdminFrais() {
                       min="1"
                       max="10"
                       value={t.tranches}
-                      onChange={(e) => modifier(t.classe, 'tranches', e.target.value)}
+                      onChange={(e) => modifier(t.cycle, 'tranches', e.target.value)}
                     />
                   </td>
                   <td>{parTranche(t) === 0 ? 'Non défini' : montant(parTranche(t))}</td>

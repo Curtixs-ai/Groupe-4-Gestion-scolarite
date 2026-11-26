@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { UserPlus, Eye, ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import Banniere from '../components/Banniere'
-import { classes } from '../data/exemples'
+import { cyclesExemples } from '../data/exemples'
 
 // Transforme 2016-05-14 en 14/05/2016
 // Renvoie '' tant que la date n'est pas complète (évite « 02/05/0002 » pendant la frappe)
@@ -17,14 +17,17 @@ export default function AjouterEnfant() {
   const [etape, setEtape] = useState(1)
   const [erreur, setErreur] = useState('')
   const [form, setForm] = useState({
-    nom: '', prenom: '', date_naissance: '', classe: '', statut: 'nouveau',
+    nom: '', prenom: '', date_naissance: '',cycle: '', classe: '', statut: 'nouveau',
   })
 
-  const initiales = ((form.prenom[0] || '') + (form.nom[0] || '')).toUpperCase() || '?'
+  const classesDuCycle = cyclesExemples.find((c) => c.nom === form.cycle)?.classes || []
 
+  const initiales = ((form.prenom[0] || '') + (form.nom[0] || '')).toUpperCase() || '?'
   function modifier(e) {
-    setForm({ ...form, [e.target.name]: e.target.value })
-  }
+  const { name, value } = e.target
+  // En changeant de cycle, on efface la classe déjà choisie
+  setForm({ ...form, [name]: value, ...(name === 'cycle' ? { classe: '' } : {}) })
+   }
 
   function suivant(e) {
     e.preventDefault()
@@ -74,17 +77,20 @@ export default function AjouterEnfant() {
                 Prénom *
                 <input name="prenom" value={form.prenom} onChange={modifier} />
               </label>
-              <label className="champ">
-                Date de naissance *
-                <input type="date" name="date_naissance" value={form.date_naissance} onChange={modifier} />
-              </label>
-              <label className="champ">
-                Classe *
-                <select name="classe" value={form.classe} onChange={modifier}>
-                  <option value="">Choisir une classe</option>
-                  {classes.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </label>
+                        <label className="champ">
+            Cycle *
+            <select name="cycle" value={form.cycle} onChange={modifier}>
+              <option value="">Choisir un cycle</option>
+              {cyclesExemples.map((c) => <option key={c.nom} value={c.nom}>{c.nom}</option>)}
+            </select>
+          </label>
+          <label className="champ">
+            Classe *
+            <select name="classe" value={form.classe} onChange={modifier} disabled={!form.cycle}>
+              <option value="">{form.cycle ? 'Choisir une classe' : "Choisissez d'abord un cycle"}</option>
+              {classesDuCycle.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </label>
               <div className="champ">
                 <span>Statut *</span>
                 <div className="choix">
@@ -116,6 +122,7 @@ export default function AjouterEnfant() {
               <div className="ligne"><span className="texte-doux">Nom</span><strong>{form.nom}</strong></div>
               <div className="ligne"><span className="texte-doux">Prénom</span><strong>{form.prenom}</strong></div>
               <div className="ligne"><span className="texte-doux">Date de naissance</span><strong>{formaterDate(form.date_naissance)}</strong></div>
+              <div className="ligne"><span className="texte-doux">Cycle</span><strong>{form.cycle}</strong></div>
               <div className="ligne"><span className="texte-doux">Classe</span><strong>{form.classe}</strong></div>
               <div className="ligne"><span className="texte-doux">Statut</span><strong>{form.statut === 'nouveau' ? 'Nouvel élève' : 'Ancien élève'}</strong></div>
             </div>

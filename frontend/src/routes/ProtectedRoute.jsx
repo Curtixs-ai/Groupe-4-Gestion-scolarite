@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
-const ACCUEIL = { parent: '/parent', comptable: '/comptable', admin: '/admin' }
+const ACCUEIL = { parent: '/parent', comptable: '/comptable', administrateur: '/admin' }
 
 // Pendant le développement : false = toutes les pages sont ouvertes.
 // À remettre à true avant la présentation et avant de fusionner.

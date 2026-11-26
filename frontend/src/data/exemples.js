@@ -43,7 +43,7 @@ export const motifs = [
 
 export const demandes = [
   { id: 1, reference: 'REF-20251120-0047', date: '20/11/2025', transaction_id: 1, motif: 'Paiement en double', montant: 250000, statut: 'en_attente' },
-  { id: 2, reference: 'REF-20251020-0031', date: '20/10/2025', transaction_id: 2, motif: 'Erreur de montant', montant: 150000, statut: 'rembourse' },
+  { id: 2, reference: 'REF-20251020-0031', date: '20/10/2025', transaction_id: 2, motif: 'Erreur de montant', montant: 150000, statut: 'valide' },
   { id: 3, reference: 'REF-20250925-0012', date: '25/09/2025', transaction_id: 4, motif: 'Raison personnelle', montant: 100000, statut: 'refuse' },
 ]
 export const notificationsExemples = [
@@ -54,7 +54,7 @@ export const notificationsExemples = [
 ]
 export const parentExemple = { nom: 'Yao', prenom: 'Komlan', telephone: '0197000000', code: '1234' }
 export const utilisateursExemples = [
-  { id: 1, nom: 'Administrateur EduGestion', identifiant: 'admin@edugestion.bj', role: 'admin', actif: true },
+  { id: 1, nom: 'Administrateur EduGestion', identifiant: 'admin@edugestion.bj', role: 'administrateur', actif: true },
   { id: 2, nom: 'Comptable principal', identifiant: 'comptable@edugestion.bj', role: 'comptable', actif: true },
   { id: 3, nom: 'Aïcha Houngbo', identifiant: '97000001', role: 'parent', actif: true },
   { id: 4, nom: 'Koffi Adjovi', identifiant: '96000002', role: 'parent', actif: false },

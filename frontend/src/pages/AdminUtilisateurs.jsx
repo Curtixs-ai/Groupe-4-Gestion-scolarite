@@ -6,7 +6,7 @@ const FILTRES = [
   { valeur: 'tous', libelle: 'Tous' },
   { valeur: 'parent', libelle: 'Parents' },
   { valeur: 'comptable', libelle: 'Comptables' },
-  { valeur: 'admin', libelle: 'Admin' },
+  { valeur: 'administrateur', libelle: 'administrateur' },
 ]
 
 const LIBELLE_ROLE = { parent: 'Parent', comptable: 'Comptable', admin: 'Administrateur' }
@@ -117,7 +117,7 @@ export default function AdminUtilisateurs() {
                 </span>
               </td>
               <td>
-                {u.role !== 'admin' && (
+                {u.role !== 'administrateur' && (
                   <button className="usr-action" onClick={() => basculer(u.id)}>
                     {u.actif ? 'Désactiver' : 'Réactiver'}
                   </button>

@@ -21,8 +21,8 @@ export default function ComptableFrais() {
       />
 
       <div className="hist-stats">
-        <div className="hist-stat"><span>Classes au total</span><strong>{tarifs.length}</strong></div>
-        <div className="hist-stat"><span>Classes avec tarifs fixés</span><strong>{fixes} / {tarifs.length}</strong></div>
+       <div className="hist-stat"><span>Cycles au total</span><strong>{tarifs.length}</strong></div>
+<div className="hist-stat"><span>Cycles avec frais fixés</span><strong>{fixes} / {tarifs.length}</strong></div>
       </div>
 
       {fixes === 0 && (
@@ -32,7 +32,7 @@ export default function ComptableFrais() {
       )}
 
       <div className="carte">
-        <h2 className="section-titre">Tarifs par classe</h2>
+        <h2 className="section-titre">Frais par cycle</h2>
         <p className="texte-doux">
           Seul l'administrateur peut modifier ces montants.
         </p>
@@ -40,7 +40,7 @@ export default function ComptableFrais() {
           <table className="hist-table">
             <thead>
               <tr>
-                <th>Classe</th>
+                <th>Cycle</th>
                 <th>Inscription</th>
                 <th>Réinscription</th>
                 <th>Scolarité</th>
@@ -50,8 +50,8 @@ export default function ComptableFrais() {
             </thead>
             <tbody>
               {tarifs.map((t) => (
-                <tr key={t.classe}>
-                  <td>{t.classe}</td>
+                <tr key={t.cycle}>
+                  <td>{t.cycle}</td>
                   <td>{montant(Number(t.inscription))}</td>
                   <td>{montant(Number(t.reinscription))}</td>
                   <td>{montant(Number(t.scolarite))}</td>

@@ -3,7 +3,7 @@ import { Undo2 } from 'lucide-react'
 import Banniere from '../components/Banniere'
 import { enfants, transactions, demandes, montant } from '../data/exemples'
 
-const LIBELLES = { en_attente: 'En attente', rembourse: 'Remboursé', refuse: 'Refusé' }
+const LIBELLES = { en_attente: 'En attente', valide: 'Remboursé', refuse: 'Refusé' }
 
 export default function ComptableRemboursements() {
   const [liste, setListe] = useState(demandes)
@@ -21,7 +21,7 @@ export default function ComptableRemboursements() {
 
   const compter = (s) => liste.filter((d) => d.statut === s).length
   const totalRembourse = liste
-    .filter((d) => d.statut === 'rembourse')
+    .filter((d) => d.statut === 'valide')
     .reduce((somme, d) => somme + d.montant, 0)
 
   function ouvrir(d) {
@@ -38,7 +38,7 @@ export default function ComptableRemboursements() {
     }
     setListe(liste.map((d) => (d.id === choisie.id ? { ...d, statut: decision, commentaire } : d)))
     setMessage(
-      'La demande ' + choisie.reference + ' a été ' + (decision === 'rembourse' ? 'acceptée.' : 'refusée.')
+      'La demande ' + choisie.reference + ' a été ' + (decision === 'valide' ? 'acceptée.' : 'refusée.')
     )
     setChoisie(null)
     setErreur('')
@@ -54,7 +54,7 @@ export default function ComptableRemboursements() {
 
       <div className="hist-stats">
         <div className="hist-stat"><span>À traiter</span><strong>{compter('en_attente')}</strong></div>
-        <div className="hist-stat"><span>Remboursées</span><strong>{compter('rembourse')}</strong></div>
+        <div className="hist-stat"><span>Remboursées</span><strong>{compter('valide')}</strong></div>
         <div className="hist-stat"><span>Refusées</span><strong>{compter('refuse')}</strong></div>
         <div className="hist-stat"><span>Total remboursé</span><strong>{montant(totalRembourse)}</strong></div>
       </div>
@@ -67,7 +67,7 @@ export default function ComptableRemboursements() {
           {erreur && <p className="message-erreur">{erreur}</p>}
 
           <div className="liste-lignes">
-            <div className="ligne"><span className="texte-doux">Élève</span><strong>{nomEleve(choisie)}</strong></div>
+            <div className="ligne"><span className="texte-doux">Élève</span><strong>{nomEnfant(choisie)}</strong></div>
             <div className="ligne"><span className="texte-doux">Motif</span><strong>{choisie.motif}</strong></div>
             <div className="ligne"><span className="texte-doux">Montant</span><strong>{montant(choisie.montant)}</strong></div>
             {choisie.description && (
@@ -88,7 +88,7 @@ export default function ComptableRemboursements() {
             <button className="btn btn-secondaire" onClick={() => setChoisie(null)}>Annuler</button>
             <div className="actions-ligne">
               <button className="btn btn-secondaire" onClick={() => decider('refuse')}>Refuser</button>
-              <button className="btn btn-principal" onClick={() => decider('rembourse')}>
+              <button className="btn btn-principal" onClick={() => decider('valide')}>
                 Accepter le remboursement
               </button>
             </div>
