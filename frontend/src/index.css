@@ -372,3 +372,32 @@ a {
 .usr-badge.inactif { background: #fdeaea; color: #c0392b; }
 .usr-action { background: none; border: 1px solid var(--bordure); padding: 5px 12px; border-radius: 6px; cursor: pointer; }
 .usr-vide { text-align: center; color: var(--texte-doux); }
+/* ===== Paramètres (admin) ===== */
+.par-intro { color: var(--texte-doux); margin: 4px 0 20px; }
+.par-grille { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; margin-bottom: 20px; }
+@media (max-width: 900px) { .par-grille { grid-template-columns: 1fr; } }
+.par-carte { background: white; border: 1px solid var(--bordure); border-radius: 12px; padding: 16px; }
+.par-carte h2 { font-size: 1.05rem; margin-bottom: 12px; }
+.par-entete { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+.par-entete h2 { margin: 0; }
+.par-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--bleu); background: white; color: var(--bleu); cursor: pointer; font-size: 0.9rem; }
+.par-btn.plein { background: var(--bleu); color: white; }
+.par-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.par-table th, .par-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--bordure); }
+.par-table th { background: var(--fond); color: var(--texte-doux); font-size: 0.85rem; }
+.par-badge { padding: 3px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
+.par-badge.actif { background: #dcfce7; color: #15803d; }
+.par-badge.terminee { background: #e2e8f0; color: #475569; }
+.par-badge.avenir { background: var(--bleu-clair); color: var(--bleu); }
+.par-icones { display: flex; gap: 6px; }
+.par-icone { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; border: none; cursor: pointer; background: var(--bleu-clair); color: var(--bleu); }
+.par-icone.danger { background: #fee2e2; color: var(--rouge); }
+.par-icone:disabled { opacity: 0.35; cursor: not-allowed; }
+.par-champ { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; }
+.par-champ input { padding: 9px 10px; border: 1px solid var(--bordure); border-radius: 8px; font-size: 0.9rem; font-weight: 400; }
+.par-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.par-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.par-erreur { color: var(--rouge); margin-bottom: 8px; font-size: 0.9rem; }
+.par-ok { color: var(--vert); margin-bottom: 8px; font-size: 0.9rem; }
+.par-cycle { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--bordure); }
+.par-cycle span { color: var(--texte-doux); font-size: 0.9rem; text-align: right; }

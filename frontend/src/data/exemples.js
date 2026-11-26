@@ -60,3 +60,15 @@ export const utilisateursExemples = [
   { id: 4, nom: 'Koffi Adjovi', identifiant: '96000002', role: 'parent', actif: false },
   { id: 5, nom: 'Marie Dossou', identifiant: '95000003', role: 'parent', actif: true },
 ]
+export const anneesExemples = [
+  { id: 1, libelle: '2026-2027', debut: '2026-09-01', fin: '2027-08-31', courante: true },
+  { id: 2, libelle: '2025-2026', debut: '2025-09-01', fin: '2026-08-31', courante: false },
+  { id: 3, libelle: '2024-2025', debut: '2024-09-01', fin: '2025-08-31', courante: false },
+  { id: 4, libelle: '2023-2024', debut: '2023-09-01', fin: '2024-08-31', courante: false },
+]
+
+export const cyclesExemples = [
+  { nom: 'Primaire', classes: ['CI', 'CP', 'CE1', 'CE2', 'CM1', 'CM2'] },
+  { nom: 'Secondaire général - 1er cycle', classes: ['6ème', '5ème', '4ème', '3ème'] },
+  { nom: 'Secondaire général - 2nd cycle', classes: ['2nde', '1ère', 'Terminale'] },
+]

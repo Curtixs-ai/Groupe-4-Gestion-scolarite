@@ -19,6 +19,7 @@ import ConnexionPersonnel from '../pages/ConnexionPersonnel'
 import AdminFrais from '../pages/AdminFrais'
 import AdminDashboard from '../pages/AdminDashboard'
 import AdminClasses from '../pages/AdminClasses'
+import AdminParametres from '../pages/AdminParametres'
 import ComptableDashboard from '../pages/ComptableDashboard'
 import ComptablePaiements from '../pages/ComptablePaiements'
 import ComptableRemboursements from '../pages/ComptableRemboursements'
@@ -63,7 +64,7 @@ export default function AppRoutes() {
         <Route path="frais" element={<AdminFrais />} />
         <Route path="classes" element={<AdminClasses />} />
         <Route path="utilisateurs" element={<AdminUtilisateurs/>} />
-        <Route path="parametres" element={<h1>Paramètres</h1>} />
+        <Route path="parametres" element={<AdminParametres />} />
         <Route path="statistiques" element={<h1>Statistiques</h1>} />
       </Route>
 
