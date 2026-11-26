@@ -28,6 +28,7 @@ import ComptableStatistiques from '../pages/ComptableStatistiques'
 import ComptableTranches from '../pages/ComptableTranches'
 import ComptableFrais from '../pages/ComptableFrais'
 import AdminUtilisateurs from '../pages/AdminUtilisateurs'
+import Statistiques from '../pages/Statistiques'
 
 export default function AppRoutes() {
   return (
@@ -65,7 +66,7 @@ export default function AppRoutes() {
         <Route path="classes" element={<AdminClasses />} />
         <Route path="utilisateurs" element={<AdminUtilisateurs/>} />
         <Route path="parametres" element={<AdminParametres />} />
-        <Route path="statistiques" element={<h1>Statistiques</h1>} />
+        <Route path="statistiques" element={<Statistiques />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/connexion" />} />

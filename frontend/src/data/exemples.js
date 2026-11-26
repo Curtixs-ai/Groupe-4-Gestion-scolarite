@@ -72,3 +72,27 @@ export const cyclesExemples = [
   { nom: 'Secondaire général - 1er cycle', classes: ['6ème', '5ème', '4ème', '3ème'] },
   { nom: 'Secondaire général - 2nd cycle', classes: ['2nde', '1ère', 'Terminale'] },
 ]
+// Données fictives pour les statistiques (à remplacer par l'API)
+export const classesStats = cyclesExemples.flatMap((c, ci) =>
+  c.classes.map((nom, i) => ({ nom, cycle: c.nom, effectif: 30 + ((ci * 7 + i * 5) % 25) }))
+)
+
+const MONTANT_TYPE = { inscription: 25000, scolarite: 60000, general: 10000 }
+
+// Un enregistrement par mois, par classe et par type de frais (mois 0 = déc. 2024, 23 = nov. 2026)
+export const paiementsStats = []
+for (let m = 0; m < 24; m++) {
+  classesStats.forEach((c, ci) => {
+    Object.keys(MONTANT_TYPE).forEach((type, ti) => {
+      const s = (m * 3 + ci * 5 + ti * 7) % 10
+      paiementsStats.push({
+        mois: m,
+        classe: c.nom,
+        cycle: c.cycle,
+        type,
+        montant: MONTANT_TYPE[type] * (5 + ((m + ci) % 6)),
+        statut: s < 7 ? 'valide' : s < 9 ? 'en_attente' : 'echoue',
+      })
+    })
+  })
+}

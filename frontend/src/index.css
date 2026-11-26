@@ -401,3 +401,57 @@ a {
 .par-ok { color: var(--vert); margin-bottom: 8px; font-size: 0.9rem; }
 .par-cycle { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--bordure); }
 .par-cycle span { color: var(--texte-doux); font-size: 0.9rem; text-align: right; }
+/* ===== Statistiques ===== */
+.sta-filtres { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.sta-filtres select { padding: 10px 12px; border: 1px solid var(--bordure); border-radius: 10px; background: white; color: var(--texte); font-size: 0.9rem; }
+.sta-maj { margin-left: auto; font-size: 0.85rem; color: var(--texte-doux); }
+.sta-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: none; border-radius: 10px; background: var(--bleu); color: white; cursor: pointer; font-size: 0.9rem; }
+.sta-chiffres { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.sta-chiffre { display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 12px; }
+.sta-chiffre div { display: flex; flex-direction: column; }
+.sta-chiffre span { font-size: 0.85rem; color: var(--texte-doux); }
+.sta-chiffre strong { font-size: 1.5rem; color: var(--texte); }
+.sta-chiffre.bleu { background: var(--bleu-clair); color: var(--bleu); }
+.sta-chiffre.vert { background: #dcfce7; color: var(--vert); }
+.sta-chiffre.orange { background: #ffedd5; color: var(--orange); }
+.sta-chiffre.rouge { background: #fee2e2; color: var(--rouge); }
+.sta-ligne { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; margin-bottom: 16px; }
+.sta-ligne.trois { grid-template-columns: 1.3fr 1fr 1fr; }
+.sta-carte { background: white; border: 1px solid var(--bordure); border-radius: 12px; padding: 16px; }
+.sta-carte h2 { font-size: 1rem; margin-bottom: 12px; }
+.sta-entete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.sta-entete h2 { margin: 0; }
+.sta-periodes { display: flex; border: 1px solid var(--bordure); border-radius: 8px; overflow: hidden; }
+.sta-periodes button { border: none; background: white; padding: 6px 12px; cursor: pointer; font-size: 0.8rem; color: var(--texte-doux); }
+.sta-periodes button.actif { background: var(--bleu); color: white; }
+.sta-barres { display: flex; align-items: flex-end; gap: 4px; height: 220px; padding-top: 20px; }
+.sta-barre-col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; border: none; background: none; padding: 0; cursor: pointer; }
+.sta-barre { width: 70%; background: #93b4f5; border-radius: 6px 6px 0 0; min-height: 4px; }
+.sta-barre-col:hover .sta-barre, .sta-barre-col.choisi .sta-barre { background: var(--bleu); }
+.sta-barre-valeur { font-size: 0.65rem; color: var(--texte-doux); }
+.sta-barre-col.choisi .sta-barre-valeur, .sta-barre-col.choisi .sta-barre-mois { color: var(--bleu); font-weight: 700; }
+.sta-barre-mois { font-size: 0.7rem; color: var(--texte-doux); }
+.sta-detail { margin-top: 12px; padding: 10px 12px; background: var(--bleu-clair); border-radius: 8px; font-size: 0.9rem; }
+.sta-donut-zone { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; }
+.sta-donut { width: 160px; height: 160px; border-radius: 50%; display: grid; place-items: center; }
+.sta-donut-centre { width: 100px; height: 100px; border-radius: 50%; background: white; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.sta-donut-centre strong { font-size: 1.1rem; }
+.sta-donut-centre span { font-size: 0.7rem; color: var(--texte-doux); }
+.sta-legende { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; }
+.sta-legende li { display: flex; align-items: center; gap: 8px; }
+.sta-legende i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.sta-cycle { margin-bottom: 14px; }
+.sta-cycle-haut { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; }
+.sta-cycle small { color: var(--texte-doux); font-size: 0.75rem; }
+.sta-top { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 0.9rem; }
+.sta-rang { width: 22px; height: 22px; border-radius: 50%; background: var(--bleu-clair); color: var(--bleu); display: grid; place-items: center; font-size: 0.75rem; font-weight: 700; }
+.sta-top-nom { width: 60px; }
+.sta-top-piste { flex: 1; height: 8px; background: var(--fond); border-radius: 6px; overflow: hidden; }
+.sta-top-piste div { height: 100%; border-radius: 6px; background: var(--bleu); }
+.sta-rapports { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sta-rapports button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; border: 1px solid var(--bordure); border-radius: 10px; background: white; color: var(--bleu); cursor: pointer; font-size: 0.85rem; }
+.sta-rapports small { color: var(--texte-doux); font-size: 0.7rem; }
+@media (max-width: 1000px) {
+  .sta-chiffres { grid-template-columns: 1fr 1fr; }
+  .sta-ligne, .sta-ligne.trois { grid-template-columns: 1fr; }
+}
