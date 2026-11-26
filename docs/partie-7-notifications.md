@@ -1,0 +1,79 @@
+# Partie 7 : notifications et rappels
+
+Ce document explique ce que la partie 7 fournit aux autres parties, et ce dont elle a besoin de leur part.
+
+## Ce qui est prêt
+
+| Fichier | Rôle |
+|---|---|
+| `backend/app/Models/NotificationParent.php` | Une notification envoyée à un parent (table `notifications_parents`) |
+| `backend/app/Models/Rappel.php` | Une règle de rappel définie par le comptable (table `rappels`) |
+| `backend/app/Services/NotificationService.php` | Le service à appeler pour notifier un parent |
+
+Le modèle s'appelle `NotificationParent` et non `Notification`, pour ne pas se confondre avec le système de notifications intégré à Laravel.
+
+## Comment notifier un parent depuis votre partie
+
+Une seule ligne, **juste après** avoir enregistré votre action en base :
+
+```php
+use App\Services\NotificationService;
+
+app(NotificationService::class)->paiementValide($paiement);
+```
+
+Le service retrouve tout seul le parent (`… → inscription → enfant → tuteur`), écrit le message, l'enregistre et simule le SMS.
+
+| Partie | Quand appeler | Méthode |
+|---|---|---|
+| 2 | Après la création ou la réinscription d'une inscription | `inscriptionConfirmee($inscription)` |
+| 4 et 5 | Quand un paiement passe à `valide` | `paiementValide($paiement)` |
+| 4 et 5 | Quand un paiement passe à `echoue` | `paiementEchoue($paiement)` |
+| 6 | Après validation **ou** refus par le comptable | `remboursementTraite($remboursement)` |
+
+Pour `remboursementTraite`, enregistrez d'abord le statut (`valide` ou `refuse`) et, si c'est un refus, `motif_refus` : le service choisit le bon message selon le statut. Il refuse un remboursement encore au statut `demande`.
+
+Les rappels (`rappel(...)`) sont envoyés par la partie 7 elle-même, avec une commande quotidienne : rien à faire de votre côté.
+
+### Exemple de message produit
+
+> Votre paiement de 25 000 FCFA pour Awa Houngbo a été validé. Référence : MOMO-TEST-123.
+
+### Le SMS est simulé
+
+Aucun opérateur n'est appelé. Le SMS est écrit dans `backend/storage/logs/laravel.log` :
+
+```
+local.INFO: [SMS simulé] à 0197000000 : Votre paiement de 25 000 FCFA pour Awa Houngbo a été validé. …
+```
+
+## Ce dont la partie 7 a besoin
+
+Le service s'appuie sur des modèles qui n'existent pas encore dans le dépôt. Il est écrit et testé avec des versions provisoires, mais il ne marchera dans l'application qu'une fois ces modèles poussés. **Merci de garder ces noms de classes et de relations**, ou de me prévenir si vous les changez.
+
+| Modèle | Table | Relations utilisées par la partie 7 | Partie |
+|---|---|---|---|
+| `Tuteur` | `tuteurs` | (colonne `telephone`) | 2 |
+| `Enfant` | `enfants` | `tuteur()` : belongsTo Tuteur | 2 |
+| `Inscription` | `inscriptions` | `enfant()`, `classe()`, `anneeScolaire()` : belongsTo | 2 |
+| `Classe`, `AnneeScolaire` | `classes`, `annees_scolaires` | (colonne `libelle`) | 1 |
+| `Tranche` | `tranches` | (colonnes `montant`, `date_limite`) | 3 |
+| `Paiement` | `paiements` | `inscription()` : belongsTo Inscription | 4 |
+| `Remboursement` | `remboursements` | `paiement()` : belongsTo Paiement | 6 |
+
+Attention : Laravel devine le nom de table de tous ces modèles, sauf `AnneeScolaire` (il chercherait `annee_scolaires`) :
+
+```php
+class AnneeScolaire extends Model { protected $table = 'annees_scolaires'; }
+```
+
+Pour la suite (routes `/api/notifications` et `/api/rappels`), la partie 7 aura aussi besoin de :
+
+- **Partie 1** : Sanctum installé (`php artisan install:api`) et le fichier `routes/api.php`.
+- **Partie 2** : un `Tuteur` qui peut se connecter et recevoir un jeton (`HasApiTokens`), pour savoir quel parent appelle `GET /api/notifications`.
+
+## Remarques pour le groupe
+
+1. **Bug dans `frontend/src/services/api.js`, ligne 11** : `'Bearer ${token}'` est entre apostrophes, donc le jeton n'est jamais inséré. Il faut des accents graves : `` `Bearer ${token}` ``. Toutes les requêtes connectées en dépendent.
+2. **Fuseau horaire** : `backend/config/app.php` est en `UTC`, soit une heure de moins qu'au Bénin. Proposition : `'timezone' => 'Africa/Porto-Novo'`, pour que les dates des paiements et des rappels soient justes.
+3. **`frontend/API.md`** : la liste des types de notification ne contient pas `inscription_confirmee`, qui existe pourtant dans la base.
