@@ -344,3 +344,31 @@ a {
 }
 .cls-carte strong { color: var(--bleu-fonce); font-size: 1.1rem; }
 .cls-carte span { color: var(--texte-doux); font-size: 0.85rem; }
+.usr-entete { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.usr-intro { color: var(--texte-doux); margin-bottom: 16px; }
+.usr-ajout {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--bleu); color: white; border: none;
+  padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;
+}
+.usr-form {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  background: white; border: 1px solid var(--bordure);
+  border-radius: 10px; padding: 14px; margin-bottom: 16px;
+}
+.usr-form input { flex: 1; min-width: 160px; padding: 9px 10px; border: 1px solid var(--bordure); border-radius: 8px; }
+.usr-form button { background: var(--vert); color: white; border: none; padding: 9px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+.usr-erreur { width: 100%; color: #c0392b; font-size: 0.9rem; margin: 0; }
+.usr-barre { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.usr-filtres { display: flex; gap: 8px; flex-wrap: wrap; }
+.usr-filtre { background: white; border: 1px solid var(--bordure); padding: 7px 14px; border-radius: 20px; cursor: pointer; color: var(--texte-doux); }
+.usr-filtre.actif { background: var(--bleu); color: white; border-color: var(--bleu); }
+.usr-recherche { min-width: 260px; padding: 9px 12px; border: 1px solid var(--bordure); border-radius: 8px; }
+.usr-table { width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; }
+.usr-table th, .usr-table td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--bordure); }
+.usr-table th { background: var(--fond); color: var(--texte-doux); font-size: 0.85rem; }
+.usr-badge { padding: 3px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: 600; }
+.usr-badge.actif { background: #e3f6ec; color: #1e8a4c; }
+.usr-badge.inactif { background: #fdeaea; color: #c0392b; }
+.usr-action { background: none; border: 1px solid var(--bordure); padding: 5px 12px; border-radius: 6px; cursor: pointer; }
+.usr-vide { text-align: center; color: var(--texte-doux); }

@@ -53,3 +53,10 @@ export const notificationsExemples = [
   { id: 4, type: 'inscription', titre: 'Inscription validée', message: "L'inscription de votre enfant a été validée.", date: '15/11/2025', lu: true },
 ]
 export const parentExemple = { nom: 'Yao', prenom: 'Komlan', telephone: '0197000000', code: '1234' }
+export const utilisateursExemples = [
+  { id: 1, nom: 'Administrateur EduGestion', identifiant: 'admin@edugestion.bj', role: 'admin', actif: true },
+  { id: 2, nom: 'Comptable principal', identifiant: 'comptable@edugestion.bj', role: 'comptable', actif: true },
+  { id: 3, nom: 'Aïcha Houngbo', identifiant: '97000001', role: 'parent', actif: true },
+  { id: 4, nom: 'Koffi Adjovi', identifiant: '96000002', role: 'parent', actif: false },
+  { id: 5, nom: 'Marie Dossou', identifiant: '95000003', role: 'parent', actif: true },
+]
