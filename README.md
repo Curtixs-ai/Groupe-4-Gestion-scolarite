@@ -32,7 +32,7 @@ Application web permettant aux parents de payer par Mobile Money les frais d'ins
 
 ## Démo
 
-▶️ [Voir la vidéo de démonstration](COLLER-LE-LIEN-ICI)
+La démonstration est présentée en séance.
 
 ## Technologies
 
