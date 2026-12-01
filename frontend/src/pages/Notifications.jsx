@@ -1,28 +1,60 @@
-import { useState } from 'react'
-import { Bell, CreditCard, Clock, Undo2, UserCheck } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Bell, CreditCard, CircleX, Clock, Undo2, UserCheck } from 'lucide-react'
 import Banniere from '../components/Banniere'
-import { notificationsExemples } from '../data/exemples'
+import { notificationsApi, signalerChangement } from '../services/notifications'
 
+// Une icône par type de notification renvoyé par l'API.
 const ICONES = {
-  paiement: <CreditCard size={20} />,
   rappel: <Clock size={20} />,
-  remboursement: <Undo2 size={20} />,
-  inscription: <UserCheck size={20} />,
+  paiement_valide: <CreditCard size={20} />,
+  paiement_echoue: <CircleX size={20} />,
+  remboursement_valide: <Undo2 size={20} />,
+  remboursement_refuse: <Undo2 size={20} />,
+  inscription_confirmee: <UserCheck size={20} />,
+}
+
+// "2026-12-01T20:48:16+00:00" -> "01/12/2026 à 21:48" (heure locale du navigateur)
+function formaterDate(iso) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  return d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 }
 
 export default function Notifications() {
-  const [liste, setListe] = useState(notificationsExemples)
+  const [liste, setListe] = useState([])
   const [filtre, setFiltre] = useState('toutes')
+  const [chargement, setChargement] = useState(true)
+  const [erreur, setErreur] = useState('')
+
+  // Au chargement de la page : on demande la liste au serveur.
+  useEffect(() => {
+    notificationsApi.liste()
+      .then(({ data }) => setListe(data))
+      .catch(() => setErreur('Impossible de charger vos notifications. Réessayez plus tard.'))
+      .finally(() => setChargement(false))
+  }, [])
 
   const nonLues = liste.filter((n) => !n.lu).length
   const affichees = filtre === 'non_lues' ? liste.filter((n) => !n.lu) : liste
 
-  function marquerLue(id) {
-    setListe(liste.map((n) => (n.id === id ? { ...n, lu: true } : n)))
+  async function marquerLue(id) {
+    try {
+      const { data } = await notificationsApi.marquerLue(id)
+      setListe((l) => l.map((n) => (n.id === id ? data : n)))
+      signalerChangement()
+    } catch {
+      setErreur("La notification n'a pas pu être marquée comme lue.")
+    }
   }
 
-  function toutMarquer() {
-    setListe(liste.map((n) => ({ ...n, lu: true })))
+  async function toutMarquer() {
+    try {
+      await notificationsApi.toutMarquer()
+      setListe((l) => l.map((n) => ({ ...n, lu: true })))
+      signalerChangement()
+    } catch {
+      setErreur("Les notifications n'ont pas pu être marquées comme lues.")
+    }
   }
 
   return (
@@ -54,17 +86,25 @@ export default function Notifications() {
           </button>
         </div>
 
-        {affichees.length === 0 ? (
-          <p className="texte-doux">Aucune notification.</p>
+        {erreur && <p className="notif-erreur">{erreur}</p>}
+
+        {chargement ? (
+          <p className="texte-doux">Chargement…</p>
+        ) : affichees.length === 0 ? (
+          <p className="texte-doux">
+            {filtre === 'non_lues' ? 'Aucune notification non lue.' : 'Aucune notification pour le moment.'}
+          </p>
         ) : (
           <div className="notif-liste">
             {affichees.map((n) => (
               <div key={n.id} className={'notif ' + (n.lu ? '' : 'notif-nonlue')}>
-                <div className="notif-icone">{ICONES[n.type]}</div>
+                <div className={'notif-icone' + (n.type.endsWith('echoue') || n.type.endsWith('refuse') ? ' notif-icone-alerte' : '')}>
+                  {ICONES[n.type] ?? <Bell size={20} />}
+                </div>
                 <div className="notif-texte">
                   <strong>{n.titre}</strong>
                   <p>{n.message}</p>
-                  <span className="texte-doux">{n.date}</span>
+                  <span className="texte-doux">{formaterDate(n.date)}</span>
                 </div>
                 {!n.lu && (
                   <button className="btn btn-secondaire" onClick={() => marquerLue(n.id)}>

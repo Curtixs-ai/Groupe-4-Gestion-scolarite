@@ -1,10 +1,33 @@
-import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Menu, Bell, LayoutDashboard, Users, CreditCard, History,
   RefreshCw, Undo2, User, LogOut, GraduationCap,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { notificationsApi, surChangement } from '../services/notifications'
+
+// Partie 7 : nombre de notifications non lues, pour la pastille de la cloche.
+// Rechargé à l'ouverture, à chaque changement de page, quand la page Notifications
+// marque quelque chose comme lu, et toutes les 60 secondes.
+function useNonLues() {
+  const [nombre, setNombre] = useState(0)
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    const charger = () =>
+      notificationsApi.nonLues()
+        .then(({ data }) => setNombre(data.non_lues))
+        .catch(() => setNombre(0)) // pas connecté ou serveur absent : pas de pastille
+
+    charger()
+    const minuteur = setInterval(charger, 60000)
+    const arreterEcoute = surChangement(charger)
+    return () => { clearInterval(minuteur); arreterEcoute() }
+  }, [pathname])
+
+  return nombre
+}
 
 const liens = [
   { to: '/parent', texte: 'Tableau de bord', icone: LayoutDashboard, fin: true },
@@ -21,6 +44,7 @@ export default function ParentLayout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
   const [ouvert, setOuvert] = useState(false)
+  const nonLues = useNonLues()
 
   const nom = user?.nom || 'Parent'
   const initiales = nom.split(' ').map((m) => m[0]).join('').slice(0, 2).toUpperCase()
@@ -59,7 +83,14 @@ export default function ParentLayout() {
           </button>
           <span className="lay-espace">Espace parent</span>
           <div className="lay-utilisateur">
-            <NavLink to="/parent/notifications" className="lay-cloche"><Bell size={20} /></NavLink>
+            <NavLink
+              to="/parent/notifications"
+              className="lay-cloche"
+              aria-label={nonLues > 0 ? `Notifications : ${nonLues} non lue(s)` : 'Notifications'}
+            >
+              <Bell size={20} />
+              {nonLues > 0 && <span className="cloche-pastille">{nonLues > 9 ? '9+' : nonLues}</span>}
+            </NavLink>
             <div className="avatar">{initiales}</div>
             <span>{nom}</span>
           </div>
