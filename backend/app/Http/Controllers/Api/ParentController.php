@@ -304,7 +304,11 @@ class ParentController extends Controller
 
     private function notifierInscriptionConfirmee(Inscription $inscription): void
     {
-        app(NotificationService::class)->inscriptionConfirmee($inscription);
+        // Le service est fourni par la partie notifications. Il peut être
+        // absent tant que cette branche n'a pas encore été fusionnée.
+        if (class_exists(NotificationService::class)) {
+            app(NotificationService::class)->inscriptionConfirmee($inscription);
+        }
     }
 
     private function parentPayload(Tuteur $tuteur): array
