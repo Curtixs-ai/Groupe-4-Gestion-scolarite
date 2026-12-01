@@ -272,6 +272,11 @@ a {
 .notif-icone { width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--bleu); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .notif-texte { flex: 1; }
 .notif-texte p { margin: 4px 0; font-size: 14px; }
+/* Partie 7 : pastille de la cloche, icône d'alerte et message d'erreur */
+.lay-cloche { position: relative; }
+.cloche-pastille { position: absolute; top: -6px; right: -8px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+.notif-icone-alerte { color: #b91c1c; }
+.notif-erreur { background: #fee2e2; color: #b91c1c; padding: 10px 14px; border-radius: 10px; margin: 0 0 12px; font-size: 14px; }
 /* ===== Connexion / Inscription ===== */
 .auth-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu)); }
 .auth-carte { width: 100%; max-width: 420px; background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); }
@@ -455,3 +460,9 @@ a {
   .sta-chiffres { grid-template-columns: 1fr 1fr; }
   .sta-ligne, .sta-ligne.trois { grid-template-columns: 1fr; }
 }
+/* ===== Formulaires de connexion et d'inscription ===== */
+.auth-champ { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; text-align: left; }
+.auth-champ > span { font-size: 0.9rem; font-weight: 600; color: var(--texte); }
+.auth-champ input { width: 100%; padding: 10px 12px; border: 1px solid var(--bordure); border-radius: 8px; font-size: 0.95rem; }
+.auth-champ input:focus { outline: 2px solid var(--bleu-clair); border-color: var(--bleu); }
+.auth-aide { color: var(--texte-doux); font-size: 0.8rem; font-weight: 400; }
