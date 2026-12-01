@@ -8,7 +8,7 @@ export default function Connexion() {
   const navigate = useNavigate()
 
   const [telephone, setTelephone] = useState('')
-  const [code, setCode] = useState('')
+  const [code, setCode] = useState('') // c'est le mot de passe
   const [erreur, setErreur] = useState('')
 
   const handleSubmit = async (e) => {
@@ -26,21 +26,30 @@ export default function Connexion() {
     <div className="auth-page">
       <div className="auth-carte">
         <h1>Espace parent</h1>
-        <p className="texte-doux">Connectez-vous avec votre téléphone et votre code.</p>
+        <p className="texte-doux">Connectez-vous avec votre numéro de téléphone et votre mot de passe.</p>
         <form onSubmit={handleSubmit}>
           {erreur && <p className="message-erreur">{erreur}</p>}
-          <input
-            type="tel"
-            placeholder="Numéro de téléphone"
-            value={telephone}
-            onChange={(e) => setTelephone(e.target.value)}
-            required
-          />
-         <ChampCode
-            placeholder="Code"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-          />
+
+          <label className="auth-champ">
+            <span>Numéro de téléphone</span>
+            <input
+              type="tel"
+              placeholder="Exemple : 97000000"
+              value={telephone}
+              onChange={(e) => setTelephone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+              required
+            />
+          </label>
+
+          <label className="auth-champ">
+            <span>Mot de passe</span>
+            <ChampCode
+              placeholder="Votre mot de passe"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+            />
+          </label>
+
           <button type="submit" className="btn btn-principal">Se connecter</button>
         </form>
         <p className="auth-pied">
@@ -49,5 +58,5 @@ export default function Connexion() {
         </p>
       </div>
     </div>
-  ) 
+  )
 }

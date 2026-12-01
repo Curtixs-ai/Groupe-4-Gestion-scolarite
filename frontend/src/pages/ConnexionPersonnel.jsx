@@ -16,7 +16,7 @@ export default function ConnexionPersonnel() {
     setErreur('')
     try {
       const user = await loginStaff(email, password)
-      navigate('/' + user.role)
+      navigate(user.role === 'administrateur' ? '/admin' : '/' + user.role)
     } catch (err) {
       setErreur(err.response?.data?.message || err.message)
     }
