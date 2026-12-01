@@ -93,12 +93,15 @@ statut = en_attente | valide | refuse
 (Le front affiche "Remboursé" pour valide.)
 
 ## Notifications (dans l'application)
-GET  /notifications           (connecté : les siennes)
-POST /notifications/{id}/lue  (connecté)
-POST /notifications/lues      (connecté) tout marquer comme lu
+GET  /notifications           (parent connecté : les siennes, plus récentes d'abord, 100 max)
+GET  /notifications/non-lues  (parent connecté) -> { non_lues } pour la pastille de la cloche
+POST /notifications/{id}/lue  (parent connecté) -> la notification mise à jour
+POST /notifications/lues      (parent connecté) tout marquer comme lu -> { marquees }
 notification = { id, type, titre, message, date, lu }
+date = format ISO 8601 (ex. "2026-12-01T20:48:16+00:00"), lu = true | false
 type = rappel | paiement_valide | paiement_echoue |
-       remboursement_valide | remboursement_refuse
+       remboursement_valide | remboursement_refuse | inscription_confirmee
+Un compte du personnel reçoit 403 ; la notification d'un autre parent, 404.
 Le canal "sms" des rappels est enregistré mais aucun SMS n'est envoyé
 réellement (hors périmètre).
 

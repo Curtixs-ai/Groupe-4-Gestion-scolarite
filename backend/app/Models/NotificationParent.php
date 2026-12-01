@@ -102,4 +102,17 @@ class NotificationParent extends Model
             $this->update(['lu_le' => now()]);
         }
     }
+
+    /** Forme envoyée au front, telle que décrite dans frontend/API.md. */
+    public function pourApi(): array
+    {
+        return [
+            'id' => $this->id,
+            'type' => $this->type,
+            'titre' => $this->titre,
+            'message' => $this->message,
+            'date' => $this->created_at?->toIso8601String(),
+            'lu' => $this->estLue(),
+        ];
+    }
 }

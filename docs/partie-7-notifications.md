@@ -9,6 +9,24 @@ Ce document explique ce que la partie 7 fournit aux autres parties, et ce dont e
 | `backend/app/Models/NotificationParent.php` | Une notification envoyée à un parent (table `notifications_parents`) |
 | `backend/app/Models/Rappel.php` | Une règle de rappel définie par le comptable (table `rappels`) |
 | `backend/app/Services/NotificationService.php` | Le service à appeler pour notifier un parent |
+| `backend/app/Http/Controllers/Api/NotificationController.php` | API de la page « Mes notifications » du parent |
+| `backend/routes/partie7.php` | Les routes `/api/notifications…` (voir ci-dessous) |
+| `backend/tests/Feature/NotificationApiTest.php` | Tests de l'API (ignorés tant que Tuteur et Sanctum manquent) |
+
+## Routes du parent
+
+| Méthode | Route | Réponse |
+|---|---|---|
+| GET | `/api/notifications` | Liste `[{ id, type, titre, message, date, lu }]` |
+| GET | `/api/notifications/non-lues` | `{ non_lues }` pour la pastille de la cloche |
+| POST | `/api/notifications/{id}/lue` | La notification, avec `lu: true` |
+| POST | `/api/notifications/lues` | `{ marquees }` |
+
+**@Curtis, à la fusion** : comme pour `partie2.php`, il faut inclure le fichier des routes à la fin de `routes/api.php` :
+
+```php
+require __DIR__.'/partie7.php';
+```
 
 Le modèle s'appelle `NotificationParent` et non `Notification`, pour ne pas se confondre avec le système de notifications intégré à Laravel.
 
@@ -31,7 +49,7 @@ Le service retrouve tout seul le parent (`… → inscription → enfant → tut
 | 4 et 5 | Quand un paiement passe à `echoue` | `paiementEchoue($paiement)` |
 | 6 | Après validation **ou** refus par le comptable | `remboursementTraite($remboursement)` |
 
-Pour `remboursementTraite`, enregistrez d'abord le statut (`valide` ou `refuse`) et, si c'est un refus, `motif_refus` : le service choisit le bon message selon le statut. Il refuse un remboursement encore au statut `demande`.
+Pour `remboursementTraite`, enregistrez d'abord le statut (`valide` ou `refuse`) et, si c'est un refus, `motif_refus` : le service choisit le bon message selon le statut. Il refuse un remboursement qui n'est pas encore traité (`en_attente`).
 
 Les rappels (`rappel(...)`) sont envoyés par la partie 7 elle-même, avec une commande quotidienne : rien à faire de votre côté.
 
