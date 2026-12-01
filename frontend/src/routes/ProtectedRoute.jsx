@@ -5,7 +5,7 @@ const ACCUEIL = { parent: '/parent', comptable: '/comptable', administrateur: '/
 
 // Pendant le développement : false = toutes les pages sont ouvertes.
 // À remettre à true avant la présentation et avant de fusionner.
-const PROTEGER = false
+const PROTEGER = true
 
 export default function ProtectedRoute({ role, children }) {
   const { user } = useAuth()

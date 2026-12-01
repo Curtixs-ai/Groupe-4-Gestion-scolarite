@@ -6,10 +6,10 @@ const FILTRES = [
   { valeur: 'tous', libelle: 'Tous' },
   { valeur: 'parent', libelle: 'Parents' },
   { valeur: 'comptable', libelle: 'Comptables' },
-  { valeur: 'administrateur', libelle: 'administrateur' },
+  { valeur: 'administrateur', libelle: 'Administrateurs' },
 ]
 
-const LIBELLE_ROLE = { parent: 'Parent', comptable: 'Comptable', admin: 'Administrateur' }
+const LIBELLE_ROLE = { parent: 'Parent', comptable: 'Comptable', administrateur: 'Administrateur' }
 
 export default function AdminUtilisateurs() {
   const [liste, setListe] = useState(utilisateursExemples)

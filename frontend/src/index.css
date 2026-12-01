@@ -460,3 +460,9 @@ a {
   .sta-chiffres { grid-template-columns: 1fr 1fr; }
   .sta-ligne, .sta-ligne.trois { grid-template-columns: 1fr; }
 }
+/* ===== Formulaires de connexion et d'inscription ===== */
+.auth-champ { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; text-align: left; }
+.auth-champ > span { font-size: 0.9rem; font-weight: 600; color: var(--texte); }
+.auth-champ input { width: 100%; padding: 10px 12px; border: 1px solid var(--bordure); border-radius: 8px; font-size: 0.95rem; }
+.auth-champ input:focus { outline: 2px solid var(--bleu-clair); border-color: var(--bleu); }
+.auth-aide { color: var(--texte-doux); font-size: 0.8rem; font-weight: 400; }
