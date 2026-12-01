@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import api from '../services/api'
 import { Undo2 } from 'lucide-react'
 import Banniere from '../components/Banniere'
 import { enfants, transactions, demandes, motifs, montant } from '../data/exemples'
 
-const LIBELLES = { en_attente: 'En attente', rembourse: 'Remboursé', refuse: 'Refusé' }
+const LIBELLES = { en_attente: 'En attente', valide: 'Remboursé', refuse: 'Refusé' }
 
 function genererReference() {
   const d = new Date()
@@ -13,12 +14,37 @@ function genererReference() {
 
 export default function Remboursements() {
   const [liste, setListe] = useState(demandes)
+  const [paiements, setPaiements] = useState(transactions)
   const [form, setForm] = useState({ transaction_id: '', motif: '', description: '' })
   const [erreur, setErreur] = useState('')
   const [succes, setSucces] = useState('')
 
+  useEffect(() => {
+  const token = localStorage.getItem('token')
+  if (!token || token === 'simule') return
+
+  api.get('/remboursements')
+    .then(({ data }) => {
+      setListe(data.map((demande) => ({
+        ...demande,
+        reference: `REM-${demande.id}`,
+        date: demande.created_at
+          ? new Date(demande.created_at).toLocaleDateString('fr-FR')
+          : '',
+      })))
+    })
+    .catch(() => setErreur('Impossible de charger vos demandes.'))
+
+  
+  api.get('/paiements')
+    .then(({ data }) => setPaiements(data))
+    .catch(() => {
+      // La route de paiement n'est pas encore disponible : on garde les exemples.
+    })
+  }, [])
+
   // Seules les transactions réussies peuvent être remboursées
-  const eligibles = transactions.filter((t) => t.statut === 'valide')
+  const eligibles = paiements.filter((t) => t.statut === 'valide')
 
   const nomEnfant = (id) => {
     const e = enfants.find((x) => x.id === id)
@@ -31,7 +57,7 @@ export default function Remboursements() {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
-  function soumettre(e) {
+  async function soumettre(e) {
     e.preventDefault()
     setSucces('')
     const t = eligibles.find((x) => x.id === Number(form.transaction_id))
@@ -39,8 +65,35 @@ export default function Remboursements() {
       setErreur('Choisissez la transaction et le motif.')
       return
     }
-    if (liste.some((d) => d.transaction_id === t.id && d.statut === 'en_attente')) {
+    if (liste.some((d) => (d.paiement_id ?? d.transaction_id) === t.id && d.statut === 'en_attente')) {
       setErreur('Une demande est déjà en attente pour cette transaction.')
+      return
+    }
+    if (localStorage.getItem('token') !== 'simule') {
+      try {
+        const reponse = await api.post('/remboursements', {
+          paiement_id: t.id,
+          montant: t.montant,
+          motif: form.description.trim()
+            ? `${form.motif} : ${form.description.trim()}`
+            : form.motif,
+        })
+
+        const demande = reponse.data.remboursement
+
+        setListe((courante) => [{
+          ...demande,
+          reference: `REM-${demande.id}`,
+          date: demande.created_at
+            ? new Date(demande.created_at).toLocaleDateString('fr-FR')
+            : '',
+        }, ...courante])
+        setForm({ transaction_id: '', motif: '', description: '' })
+        setErreur('')
+        setSucces('Votre demande a été envoyée.')
+      } catch (erreurApi) {
+        setErreur(erreurApi.response?.data?.message ?? 'Impossible d’envoyer la demande.')
+      }
       return
     }
     const nouvelle = {
@@ -70,7 +123,7 @@ export default function Remboursements() {
       <div className="hist-stats">
         <div className="hist-stat"><span>Total demandes</span><strong>{liste.length}</strong></div>
         <div className="hist-stat"><span>En attente</span><strong>{compter('en_attente')}</strong></div>
-        <div className="hist-stat"><span>Remboursées</span><strong>{compter('rembourse')}</strong></div>
+        <div className="hist-stat"><span>Remboursées</span><strong>{compter('valide')}</strong></div>
         <div className="hist-stat"><span>Refusées</span><strong>{compter('refuse')}</strong></div>
       </div>
 
@@ -86,7 +139,10 @@ export default function Remboursements() {
               <option value="">Choisir une transaction</option>
               {eligibles.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.reference} · {nomEnfant(t.enfant_id)} · {montant(t.montant)}
+                  {t.reference ?? `Paiement #${t.id}`} ·{' '}
+                  {t.enfant_prenom
+                    ? `${t.enfant_prenom} ${t.enfant_nom}`
+                    : nomEnfant(t.enfant_id)} · {montant(t.montant)}
                 </option>
               ))}
             </select>

@@ -1,7 +1,8 @@
-import { useState } from 'react'
 import { Undo2 } from 'lucide-react'
 import Banniere from '../components/Banniere'
 import { enfants, transactions, demandes, montant } from '../data/exemples'
+import { useEffect, useState } from 'react'
+import api from '../services/api'
 
 const LIBELLES = { en_attente: 'En attente', valide: 'Remboursé', refuse: 'Refusé' }
 
@@ -12,12 +13,36 @@ export default function ComptableRemboursements() {
   const [erreur, setErreur] = useState('')
   const [message, setMessage] = useState('')
 
+  useEffect(() => {
+    const token = localStorage.getItem('token')
+
+    // En mode démo, le jeton "simule" n'est pas accepté par Laravel.
+    if (!token || token === 'simule') return
+
+    api.get('/remboursements')
+      .then(({ data }) => {
+        setListe(data.map((demande) => ({
+          ...demande,
+          reference: demande.reference ?? `REM-${demande.id}`,
+          date: demande.created_at
+            ? new Date(demande.created_at).toLocaleDateString('fr-FR')
+            : '',
+        })))
+      })
+      .catch(() => setErreur('Impossible de charger les demandes de remboursement.'))
+  }, [])
+    
   // Retrouve l'élève à partir de la transaction de la demande
   const nomEnfant = (d) => {
     const t = transactions.find((x) => x.id === d.transaction_id)
     const e = t ? enfants.find((x) => x.id === t.enfant_id) : null
+
+    if (d.enfant_nom || d.enfant_prenom) {
+        return `${d.enfant_prenom ?? ''} ${d.enfant_nom ?? ''}`.trim()
+    }
     return e ? e.prenom + ' ' + e.nom : ''
   }
+
 
   const compter = (s) => liste.filter((d) => d.statut === s).length
   const totalRembourse = liste
@@ -31,18 +56,60 @@ export default function ComptableRemboursements() {
     setMessage('')
   }
 
-  function decider(decision) {
-    if (decision === 'refuse' && !commentaire.trim()) {
-      setErreur('Indiquez la raison du refus.')
-      return
-    }
-    setListe(liste.map((d) => (d.id === choisie.id ? { ...d, statut: decision, commentaire } : d)))
-    setMessage(
-      'La demande ' + choisie.reference + ' a été ' + (decision === 'valide' ? 'acceptée.' : 'refusée.')
+  async function decider(decision) {
+  if (decision === 'refuse' && !commentaire.trim()) {
+    setErreur('Indiquez la raison du refus.')
+    return
+  }
+
+  const messageSucces =
+    'La demande ' + choisie.reference + ' a été ' +
+    (decision === 'valide' ? 'acceptée.' : 'refusée.')
+
+  // En démo, on modifie seulement les données affichées dans React.
+  if (localStorage.getItem('token') === 'simule') {
+    setListe((courante) =>
+      courante.map((d) =>
+        d.id === choisie.id
+          ? { ...d, statut: decision, commentaire }
+          : d
+      )
     )
+    setMessage(messageSucces)
     setChoisie(null)
     setErreur('')
+    return
   }
+
+  try {
+    const url = decision === 'valide'
+      ? `/remboursements/${choisie.id}/valider`
+      : `/remboursements/${choisie.id}/refuser`
+
+    const donnees = decision === 'refuse'
+      ? { motif_refus: commentaire.trim() }
+      : {}
+
+    const reponse = await api.post(url, donnees)
+    const remboursementMisAJour = reponse.data.remboursement
+
+    setListe((courante) =>
+      courante.map((d) =>
+        d.id === choisie.id
+          ? { ...d, ...remboursementMisAJour }
+          : d
+      )
+    )
+    setMessage(messageSucces)
+    setChoisie(null)
+    setErreur('')
+  } catch (erreurApi) {
+    setErreur(
+      erreurApi.response?.data?.message ??
+      'Impossible de traiter cette demande.'
+    )
+  }
+}
 
   return (
     <div>
