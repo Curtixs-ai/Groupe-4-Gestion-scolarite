@@ -8,23 +8,41 @@ Rôles : parent, comptable, administrateur.
 Les noms suivent la base de données (paiements, remboursements, frais,
 statuts en_attente / valide / echoue / refuse).
 
+## Partie 2 — Parents, enfants et inscriptions
+
+Les routes parent sont intégrées à la base `/api` :
+- `POST /register` : `nom`, `prenom`, `telephone`, `email` facultatif. Crée le compte et retourne un code de confirmation pour la démonstration.
+- `POST /verify-phone` : `telephone`, `code_confirmation` (6 chiffres). Confirme le téléphone et ouvre la session.
+- `POST /login/code` : `telephone`. Génère un code de connexion valable 5 minutes.
+- `POST /login` : `telephone`, `code_confirmation`. Vérifie le code et retourne `{ token, user }`.
+- `POST /logout` : révoque le jeton parent courant.
+- `GET /classes` : classes et cycles disponibles (parent connecté).
+- `GET /enfants` : enfants du parent connecté.
+- `POST /enfants` : `nom`, `prenom`, `date_naissance`, `classe_id` (ou `classe`), `statut` (`nouveau` ou `ancien`), `sexe` facultatif. Le matricule est généré par le serveur et l'inscription est créée pour l'année courante.
+- `GET /enfants/{id}` : détail d'un enfant appartenant au parent connecté.
+- `POST /enfants/{id}/reinscription` : `classe_id` (ou `classe`), crée l'inscription de l'année courante avec le statut `ancien`. Une double inscription sur la même année est refusée.
+
+Le code de confirmation est simulé : l'API le retourne dans `code_confirmation` pour la démonstration. Ce mécanisme doit être remplacé par un fournisseur SMS/e-mail avant toute mise en production. Il expire après 5 minutes.
+
 ## Authentification
-POST /register          (public) nom, prenom, telephone, mot_de_passe
+POST /register          (public) nom, prenom, telephone, email facultatif
+                        -> code_confirmation (simulation)
+POST /verify-phone      (public) telephone, code_confirmation
                         -> { token, user }
-POST /login             (public) telephone, mot_de_passe
+POST /login/code        (public) telephone -> code_confirmation (simulation)
+POST /login             (public) telephone, code_confirmation
                         -> { token, user }
-POST /login-personnel   (public) email, mot_de_passe
+POST /login-personnel   (public) email, mot_de_passe (partie 1)
                         -> { token, user }
 POST /logout            (connecté)
 user = { id, nom, prenom, telephone, email, role }
 (telephone pour un parent, email pour le personnel)
 
-Sécurité : le mot de passe est stocké haché, avec une limite de
-tentatives de connexion.
-Un compte désactivé (actif = false) ne peut pas se connecter : /login et
-/login-personnel répondent 403 "Compte désactivé".
-Remarque : le front n'envoie pour l'instant que `nom` à l'inscription.
-`prenom` est facultatif tant que le formulaire n'a pas ce champ.
+Sécurité parent : code à 6 chiffres à usage unique, durée de validité de 5
+minutes et limitation des demandes/tentatives. Le code est retourné dans la
+réponse JSON uniquement parce que le canal de confirmation est simulé dans
+ce projet ; le remplacer par SMS/e-mail avant toute mise en production.
+Un compte désactivé (`actif = false`) ne peut pas se connecter.
 
 ## Profil (connecté)
 GET  /profil

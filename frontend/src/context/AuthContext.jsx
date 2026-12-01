@@ -1,98 +1,75 @@
 import { createContext, useContext, useState } from 'react'
-import api from '../services/api'
+import { parentsApi } from '../services/parents'
 
-// true = pas de backend : les comptes sont gardés dans le navigateur.
-// Passer à false quand l'API Laravel est prête.
-const SIMULATION = true
-
-// Comptes du personnel simulés
 const PERSONNEL = [
   { email: 'comptable@edugestion.bj', password: 'comptable123', nom: 'Comptable', role: 'comptable' },
   { email: 'admin@edugestion.bj', password: 'admin123', nom: 'Administrateur', role: 'administrateur' },
 ]
 
-function lire(cle, defaut) {
-  try {
-    return JSON.parse(localStorage.getItem(cle)) ?? defaut
-  } catch {
-    return defaut
-  }
-}
-
 const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('user')
-    return saved ? JSON.parse(saved) : null
+    try {
+      const saved = JSON.parse(localStorage.getItem('user'))
+      if (localStorage.getItem('token') === 'simule') {
+        localStorage.removeItem('token'); localStorage.removeItem('user')
+        return null
+      }
+      return saved
+    } catch { return null }
   })
 
   const saveSession = (data) => {
     localStorage.setItem('token', data.token)
     localStorage.setItem('user', JSON.stringify(data.user))
     setUser(data.user)
+    return data.user
   }
 
-  // Connexion du parent : téléphone + code
+  const register = async (nom, prenom, telephone, email) => {
+    const res = await parentsApi.register({ nom, prenom, telephone, email: email || null })
+    return res.data
+  }
+
+  const verifyRegistration = async (telephone, code) => {
+    const res = await parentsApi.verifyPhone(telephone, code)
+    return saveSession(res.data)
+  }
+
+  const requestLoginCode = async (telephone) => {
+    const res = await parentsApi.requestLoginCode(telephone)
+    return res.data
+  }
+
   const login = async (telephone, code) => {
-    if (SIMULATION) {
-      const p = lire('parents', []).find((x) => x.telephone === telephone && x.code === code)
-      if (!p) throw new Error('Téléphone ou code incorrect.')
-      const data = { token: 'simule', user: { nom: p.nom, telephone: p.telephone, role: 'parent' } }
-      saveSession(data)
-      return data.user
-    }
-    const res = await api.post('/login', { telephone, mot_de_passe: code })
-    saveSession(res.data)
-    return res.data.user
+    const res = await parentsApi.login(telephone, code)
+    return saveSession(res.data)
   }
 
-  // Inscription du parent : nom, téléphone, code
-  const register = async (nom, telephone, code) => {
-    if (SIMULATION) {
-      const parents = lire('parents', [])
-      if (parents.some((x) => x.telephone === telephone)) {
-        throw new Error('Ce numéro est déjà inscrit.')
-      }
-      parents.push({ nom, telephone, code })
-      localStorage.setItem('parents', JSON.stringify(parents))
-      const data = { token: 'simule', user: { nom, telephone, role: 'parent' } }
-      saveSession(data)
-      return data.user
-    }
-    const res = await api.post('/register', { nom, telephone, mot_de_passe: code })
-    saveSession(res.data)
-    return res.data.user
-  }
-
-  // Connexion du comptable ou de l'administrateur : email + mot de passe
+  // L'authentification du personnel reste gérée par la partie 1.
   const loginStaff = async (email, password) => {
-    if (SIMULATION) {
-      const s = PERSONNEL.find((x) => x.email === email && x.password === password)
-      if (!s) throw new Error('Email ou mot de passe incorrect.')
-      const data = { token: 'simule', user: { nom: s.nom, email: s.email, role: s.role } }
-      saveSession(data)
-      return data.user
-    }
-    const res = await api.post('/login-personnel', { email, mot_de_passe: password })
-    saveSession(res.data)
-    return res.data.user
+    const staff = PERSONNEL.find((x) => x.email === email && x.password === password)
+    if (!staff) throw new Error('Email ou mot de passe incorrect.')
+    const data = { token: 'simulation-personnel', user: { nom: staff.nom, email: staff.email, role: staff.role } }
+    return saveSession(data)
   }
+
   const logout = () => {
-    if (!SIMULATION) api.post('/logout').catch(() => {})
+    const estParent = user?.role === 'parent'
+    const token = localStorage.getItem('token')
+    if (estParent && token) parentsApi.logout(token).catch(() => {})
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     setUser(null)
-}
+  }
 
   return (
-    <AuthContext.Provider value={{ user, login, register, loginStaff, logout }}>
+    <AuthContext.Provider value={{ user, login, register, verifyRegistration, requestLoginCode, loginStaff, logout }}>
       {children}
     </AuthContext.Provider>
   )
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
-export function useAuth() {
-  return useContext(AuthContext)
-}
+export function useAuth() { return useContext(AuthContext) }

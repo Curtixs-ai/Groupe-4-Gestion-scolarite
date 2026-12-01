@@ -5,10 +5,9 @@ const api = axios.create({
   headers: { Accept: 'application/json' },
 })
 
-// Avant chaque appel : ajoute le jeton de connexion s'il existe
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token')
-  if (token) config.headers.Authorization = 'Bearer ${token}'
+  if (token) config.headers.Authorization = `Bearer ${token}`
   return config
 })
 
