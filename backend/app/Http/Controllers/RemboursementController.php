@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Paiement;
 use Illuminate\Support\Facades\DB;
 use App\Models\Remboursement;
+use App\Services\NotificationService;
 
 class RemboursementController extends Controller
 {
@@ -27,7 +28,7 @@ class RemboursementController extends Controller
 
         $possedePaiement = DB::table('paiements')
         ->join('inscriptions', 'paiements.inscription_id', '=', 'inscriptions.id')
-        ->join('enfants', 'inscriptions.eleve_id', '=', 'enfants.id')
+        ->join('enfants', 'inscriptions.enfant_id', '=', 'enfants.id')
         ->where('paiements.id', $paiement->id)
         ->where('enfants.tuteur_id', $utilisateur->id)
         ->exists();
@@ -99,12 +100,7 @@ class RemboursementController extends Controller
     $remboursement->traite_par = $utilisateur->id;
     $remboursement->date_traitement = now();
     $remboursement->save();
-    $this->notifierTuteur(
-    $remboursement,
-    'remboursement_valide',
-    'Remboursement validé',
-    'Votre demande de remboursement a été acceptée.'
-    );
+    app(NotificationService::class)->remboursementTraite($remboursement);
 
     return response()->json([
         'message' => 'La demande de remboursement a été validée.',
@@ -139,12 +135,7 @@ class RemboursementController extends Controller
     $remboursement->traite_par = $utilisateur->id;
     $remboursement->date_traitement = now();
     $remboursement->save();
-    $this->notifierTuteur(
-    $remboursement,
-    'remboursement_refuse',
-    'Remboursement refusé',
-    'Votre demande de remboursement a été refusée.'
-    );
+    app(NotificationService::class)->remboursementTraite($remboursement);
 
     return response()->json([
         'message' => 'La demande de remboursement a été refusée.',
@@ -160,7 +151,7 @@ class RemboursementController extends Controller
         $remboursements = DB::table('remboursements')
             ->join('paiements', 'remboursements.paiement_id', '=', 'paiements.id')
             ->join('inscriptions', 'paiements.inscription_id', '=', 'inscriptions.id')
-            ->join('enfants', 'inscriptions.eleve_id', '=', 'enfants.id')
+            ->join('enfants', 'inscriptions.enfant_id', '=', 'enfants.id')
             ->where('enfants.tuteur_id', $utilisateur->id)
             ->select(
                 'remboursements.*',
@@ -176,7 +167,7 @@ class RemboursementController extends Controller
     $remboursements = DB::table('remboursements')
         ->join('paiements', 'remboursements.paiement_id', '=', 'paiements.id')
         ->join('inscriptions', 'paiements.inscription_id', '=', 'inscriptions.id')
-        ->join('enfants', 'inscriptions.eleve_id', '=', 'enfants.id')
+        ->join('enfants', 'inscriptions.enfant_id', '=', 'enfants.id')
         ->select(
             'remboursements.*',
             'enfants.nom as enfant_nom',
@@ -192,34 +183,4 @@ class RemboursementController extends Controller
     ], 403);
     }
 
-    private function notifierTuteur(
-    Remboursement $remboursement,
-    string $type,
-    string $titre,
-    string $message
-    ): void {
-    $tuteurId = DB::table('paiements')
-        ->join('inscriptions', 'paiements.inscription_id', '=', 'inscriptions.id')
-        ->join('enfants', 'inscriptions.eleve_id', '=', 'enfants.id')
-        ->where('paiements.id', $remboursement->paiement_id)
-        ->value('enfants.tuteur_id');
-
-    if (! $tuteurId) {
-        return;
-    }
-
-    DB::table('notifications_parents')->insert([
-        'tuteur_id' => $tuteurId,
-        'type' => $type,
-        'titre' => $titre,
-        'message' => $message,
-        'paiement_id' => $remboursement->paiement_id,
-        'remboursement_id' => $remboursement->id,
-        'canal' => 'application',
-        'statut_envoi' => 'envoye',
-        'envoye_le' => now(),
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
-}
 }
