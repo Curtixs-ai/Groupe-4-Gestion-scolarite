@@ -6,19 +6,22 @@ import ChampCode from '../components/ChampCode'
 export default function Connexion() {
   const { login } = useAuth()
   const navigate = useNavigate()
-
   const [telephone, setTelephone] = useState('')
   const [code, setCode] = useState('') // c'est le mot de passe
   const [erreur, setErreur] = useState('')
+  const [chargement, setChargement] = useState(false)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setErreur('')
+    setChargement(true)
     try {
       const user = await login(telephone, code)
       navigate('/' + user.role)
     } catch (err) {
       setErreur(err.response?.data?.message || err.message)
+    } finally {
+      setChargement(false)
     }
   }
 
@@ -50,7 +53,9 @@ export default function Connexion() {
             />
           </label>
 
-          <button type="submit" className="btn btn-principal">Se connecter</button>
+          <button type="submit" disabled={chargement} className="btn btn-principal">
+            {chargement ? 'Connexion...' : 'Se connecter'}
+          </button>
         </form>
         <p className="auth-pied">
           Pas encore de compte ? <Link to="/inscription">S'inscrire</Link><br />
