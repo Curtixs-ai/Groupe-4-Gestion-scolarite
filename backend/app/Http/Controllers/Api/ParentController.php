@@ -27,6 +27,7 @@ class ParentController extends Controller
             'prenom' => ['required', 'string', 'max:120'],
             'telephone' => ['required', 'string', 'regex:/^[0-9]{8,10}$/', 'unique:tuteurs,telephone'],
             'email' => ['nullable', 'email', 'max:190', 'unique:tuteurs,email'],
+            'password' => ['required', 'string', 'min:6', 'max:100'],
         ]);
 
         $tuteur = Tuteur::create([
@@ -38,13 +39,13 @@ class ParentController extends Controller
             'actif' => true,
         ]);
 
-        $code = $this->genererCode($tuteur->telephone);
+        $tuteur->forceFill([
+            'password' => Hash::make($data['password']),
+            'telephone_verifie_le' => now(),
+        ])->save();
 
-        return response()->json([
-            'message' => 'Compte créé. Confirmez votre numéro avec le code reçu.',
-            'code_confirmation' => $code,
-            'user' => $this->parentPayload($tuteur),
-        ], Response::HTTP_CREATED);
+        return $this->reponseConnexion($tuteur, 'Compte créé. Bienvenue.')
+            ->setStatusCode(Response::HTTP_CREATED);
     }
 
     public function verifyPhone(Request $request)
@@ -106,24 +107,25 @@ class ParentController extends Controller
     {
         $data = $request->validate([
             'telephone' => ['required', 'string', 'regex:/^[0-9]{8,10}$/'],
-            'code_confirmation' => ['required', 'digits:6'],
+            'password' => ['required', 'string'],
         ]);
 
-        $tuteur = Tuteur::where('telephone', $data['telephone'])->first();
-        $limite = 'parent-otp-login:'.$request->ip().':'.$data['telephone'];
+        $limite = 'parent-login:'.$request->ip().':'.$data['telephone'];
         if (RateLimiter::tooManyAttempts($limite, 5)) {
-            return response()->json(['message' => 'Trop de codes incorrects. Réessayez dans '.RateLimiter::availableIn($limite).' secondes.'], Response::HTTP_TOO_MANY_REQUESTS);
+            return response()->json(['message' => 'Trop de tentatives. Réessayez dans '.RateLimiter::availableIn($limite).' secondes.'], Response::HTTP_TOO_MANY_REQUESTS);
         }
-        if (!$tuteur || !$this->verifierCode($data['telephone'], $data['code_confirmation'], 'connexion')) {
+
+        $tuteur = Tuteur::where('telephone', $data['telephone'])->first();
+        if (!$tuteur || !$tuteur->password || !Hash::check($data['password'], $tuteur->password)) {
             RateLimiter::hit($limite, 60);
-            throw ValidationException::withMessages(['code_confirmation' => ['Code incorrect ou expiré.']]);
+            throw ValidationException::withMessages(['password' => ['Numéro ou mot de passe incorrect.']]);
         }
         RateLimiter::clear($limite);
+
         if (!$tuteur->actif) {
             return response()->json(['message' => 'Ce compte parent est désactivé.'], Response::HTTP_FORBIDDEN);
         }
 
-        RateLimiter::clear('parent-code:'.$request->ip().':'.$data['telephone']);
         return $this->reponseConnexion($tuteur, 'Connexion réussie.');
     }
 
