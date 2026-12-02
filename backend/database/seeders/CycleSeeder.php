@@ -1,9 +1,9 @@
 <?php
 
-namespace Database\Seeders;
+namespace Datebase\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
+use Illuminate\Datebase\Console\Seeds\WithoutModelEvents;
+use Illuminate\Datebase\Seeder;
 
 class CycleSeeder extends Seeder
 {
