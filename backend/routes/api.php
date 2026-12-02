@@ -5,6 +5,7 @@ use App\Http\Controllers\PaiementController;
 use App\Http\Controllers\RemboursementController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SoldeController;
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/remboursements', [RemboursementController::class, 'index']);
@@ -12,6 +13,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/remboursements/{id}/valider', [RemboursementController::class, 'valider']);
     Route::post('/remboursements/{id}/refuser', [RemboursementController::class, 'refuser']);
     Route::get('/paiements', [PaiementController::class, 'index']);
+
 });
 
 Route::get('/user', function (Request $request) {
@@ -22,5 +24,6 @@ Route::get('/user', function (Request $request) {
 Route::get('/frais', [FraisController::class, 'index']);
 Route::post('/frais', [FraisController::class, 'store']);
 Route::post('/frais/{frais}/tranches', [FraisController::class, 'storeTranche']);
+ Route::get('/inscriptions/{inscription}/solde', [SoldeController::class, 'show']);
 
 require __DIR__.'/partie7.php';
