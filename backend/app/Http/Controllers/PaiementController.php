@@ -13,7 +13,7 @@ class PaiementController extends Controller
 
         $requete = DB::table('paiements')
             ->join('inscriptions', 'paiements.inscription_id', '=', 'inscriptions.id')
-            ->join('enfants', 'inscriptions.eleve_id', '=', 'enfants.id');
+            ->join('enfants', 'inscriptions.enfant_id', '=', 'enfants.id');
 
         if ($utilisateur->getTable() === 'tuteurs') {
             $requete->where('enfants.tuteur_id', $utilisateur->id);
