@@ -21,5 +21,6 @@ Route::get('/user', function (Request $request) {
 // Partie 3 : frais
 Route::get('/frais', [FraisController::class, 'index']);
 Route::post('/frais', [FraisController::class, 'store']);
+Route::post('/frais/{frais}/tranches', [FraisController::class, 'storeTranche']);
 
 require __DIR__.'/partie7.php';

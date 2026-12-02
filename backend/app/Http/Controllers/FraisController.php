@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+
+
 use App\Models\Frais;
 use Illuminate\Http\Request;
 
@@ -9,7 +11,7 @@ class FraisController extends Controller
 {
     public function index()
     {
-        return Frais::with('cycle')->get();
+        return Frais::with(['cycle' , 'tranches'])->get();
     }
 
     public function store(Request $request)
@@ -24,5 +26,15 @@ class FraisController extends Controller
         ]);
 
         return Frais::create($data);
+    }
+
+    public function storeTranche(Request $request, Frais $frais){
+         $data = $request->validate([
+         'numero' => 'required|integer|min:1',
+         'montant' => 'required|integer|min:0',
+         'date_limite' => 'nullable|date',
+    ]);
+
+         return $frais->tranches()->create($data);
     }
 }

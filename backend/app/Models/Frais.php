@@ -14,4 +14,8 @@ class Frais extends Model
     {
         return $this->belongsTo(Cycle::class);
     }
+
+    public function tranches(){
+        return $this->hasMany(Tranche::class)->orderBy('numero');
+    }
 }
