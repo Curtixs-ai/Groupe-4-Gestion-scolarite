@@ -1,58 +1,64 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Backend – Gestion de la scolarité (Groupe 4)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST développée avec **Laravel** et **Laravel Sanctum** (authentification par jeton).
+Elle est consommée par le frontend React (dossier `../frontend`).
 
-## About Laravel
+## Prérequis
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- PHP 8.3 ou plus
+- Composer
+- MySQL (par exemple via Laragon)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Installation
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Depuis le dossier `backend` :
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Ouvrir ensuite `.env` et renseigner la base de données (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`).
+La base doit exister avant la migration.
 
-## Contributing
+```bash
+php artisan migrate
+php artisan db:seed --class=AnneeScolaireSeeder
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+L'API est alors disponible sur `http://localhost:8000/api`.
 
-## Code of Conduct
+> Ne jamais envoyer le fichier `.env` sur GitHub : il contient des informations propres à chaque machine.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Structure
 
-## Security Vulnerabilities
+| Élément | Emplacement |
+|---|---|
+| Contrôleurs | `app/Http/Controllers` |
+| Modèles | `app/Models` |
+| Migrations | `database/migrations` |
+| Seeders | `database/seeders` |
+| Routes | `routes/api.php`, qui charge `routes/partie2.php`, `routes/partie7.php`, etc. |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Chaque membre ajoute ses routes dans son propre fichier `routes/partieX.php`, chargé depuis `api.php`, afin d'éviter les conflits Git.
 
-## License
+## Authentification
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- **Parent** : numéro de téléphone + mot de passe (`POST /api/register`, `POST /api/login`). Le jeton Sanctum est ensuite envoyé dans l'en-tête `Authorization: Bearer <token>`.
+- **Personnel** (comptable, administrateur) : connexion gérée par la partie 1.
+
+Le détail des routes, des paramètres et des réponses se trouve dans `../frontend/API.md`.
+
+## Tables communes
+
+`tuteurs`, `enfants`, `inscriptions` (clé `enfant_id`), `annees_scolaires`, `cycles`, `classes`.
+Avant d'ajouter une migration qui touche une de ces tables, prévenir le groupe.
+
+## Règles d'équipe
+
+1. Une branche par partie : `prenom-sa-partie`.
+2. Jamais de commit direct sur `main` : passer par une pull request.
+3. Ne pas modifier les tables communes sans en parler.
+4. Avant de pousser : `php artisan migrate:fresh --seed` doit fonctionner sans erreur.

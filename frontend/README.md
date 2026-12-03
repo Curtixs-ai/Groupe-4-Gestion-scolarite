@@ -1,16 +1,55 @@
-# React + Vite
+# Frontend – Gestion de la scolarité (Groupe 4)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interface web en **React** avec **Vite**. Elle communique avec l'API Laravel du dossier `../backend`.
 
-Currently, two official plugins are available:
+## Prérequis
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 18 ou plus
+- Le backend lancé sur `http://localhost:8000`
 
-## React Compiler
+## Installation et lancement
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Depuis le dossier `frontend` :
 
-## Expanding the ESLint configuration
+```bash
+npm install
+npm run dev
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+L'application s'ouvre sur l'adresse affichée dans le terminal (en général `http://localhost:5173`).
+
+## Scripts
+
+| Commande | Rôle |
+|---|---|
+| `npm run dev` | Serveur de développement |
+| `npm run build` | Version de production |
+| `npm run lint` | Vérification du code |
+
+## Structure
+
+```
+src/
+  components/   composants réutilisables (ex. ChampCode)
+  context/      AuthContext : session utilisateur
+  pages/        une page par écran (Inscription, Connexion, tableaux de bord…)
+  services/     appels à l'API (api.js, parents.js…)
+```
+
+L'adresse de l'API est définie dans `src/services/api.js`.
+
+## Connexion
+
+- **Parent** : s'inscrire avec nom, prénom, téléphone et mot de passe, puis se connecter avec téléphone + mot de passe.
+- **Personnel** : accès par `/connexion-personnel`. Ces comptes sont **simulés** côté frontend dans `AuthContext.jsx` (comptable, administrateur) en attendant la partie 1.
+
+## Documentation de l'API
+
+Les routes, les paramètres et les réponses sont décrits dans `API.md`.
+Quand tu ajoutes ou modifies un appel à l'API, mets ce fichier à jour.
+
+## Règles d'équipe
+
+1. Une branche par partie : `prenom-sa-partie`.
+2. Les appels à l'API vont dans `src/services`, pas directement dans les pages.
+3. Lancer `npm run lint` avant chaque push.

@@ -27,7 +27,7 @@ class RemboursementController extends Controller
 
         $possedePaiement = DB::table('paiements')
         ->join('inscriptions', 'paiements.inscription_id', '=', 'inscriptions.id')
-        ->join('enfants', 'inscriptions.eleve_id', '=', 'enfants.id')
+        ->join('enfants', 'inscriptions.enfant_id', '=', 'enfants.id')
         ->where('paiements.id', $paiement->id)
         ->where('enfants.tuteur_id', $utilisateur->id)
         ->exists();
@@ -160,7 +160,7 @@ class RemboursementController extends Controller
         $remboursements = DB::table('remboursements')
             ->join('paiements', 'remboursements.paiement_id', '=', 'paiements.id')
             ->join('inscriptions', 'paiements.inscription_id', '=', 'inscriptions.id')
-            ->join('enfants', 'inscriptions.eleve_id', '=', 'enfants.id')
+            ->join('enfants', 'inscriptions.enfant_id', '=', 'enfants.id')
             ->where('enfants.tuteur_id', $utilisateur->id)
             ->select(
                 'remboursements.*',
@@ -176,7 +176,7 @@ class RemboursementController extends Controller
     $remboursements = DB::table('remboursements')
         ->join('paiements', 'remboursements.paiement_id', '=', 'paiements.id')
         ->join('inscriptions', 'paiements.inscription_id', '=', 'inscriptions.id')
-        ->join('enfants', 'inscriptions.eleve_id', '=', 'enfants.id')
+        ->join('enfants', 'inscriptions.enfant_id', '=', 'enfants.id')
         ->select(
             'remboursements.*',
             'enfants.nom as enfant_nom',
@@ -200,7 +200,7 @@ class RemboursementController extends Controller
     ): void {
     $tuteurId = DB::table('paiements')
         ->join('inscriptions', 'paiements.inscription_id', '=', 'inscriptions.id')
-        ->join('enfants', 'inscriptions.eleve_id', '=', 'enfants.id')
+        ->join('enfants', 'inscriptions.enfant_id', '=', 'enfants.id')
         ->where('paiements.id', $remboursement->paiement_id)
         ->value('enfants.tuteur_id');
 
