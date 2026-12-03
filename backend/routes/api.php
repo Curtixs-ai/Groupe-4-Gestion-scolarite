@@ -11,6 +11,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/remboursements/{id}/valider', [RemboursementController::class, 'valider']);
     Route::post('/remboursements/{id}/refuser', [RemboursementController::class, 'refuser']);
     Route::get('/paiements', [PaiementController::class, 'index']);
+    Route::get('/paiements/a-payer', [PaiementController::class, 'aPayer']);
+    Route::post('/paiements', [PaiementController::class, 'store']);
+    Route::get('/paiements/{id}', [PaiementController::class, 'show'])->whereNumber('id');
+    Route::post('/paiements/{id}/confirmer', [PaiementController::class, 'confirmer'])->whereNumber('id');
 });
 
 Route::get('/user', function (Request $request) {
