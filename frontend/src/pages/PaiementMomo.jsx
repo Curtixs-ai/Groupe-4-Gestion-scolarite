@@ -2,48 +2,44 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Smartphone, Check, X, Loader, Printer } from 'lucide-react'
 import Banniere from '../components/Banniere'
-import { enfants, tranches, montant } from '../data/exemples'
+import { montant } from '../data/exemples'
+import api from '../services/api'
 
 const OPERATEURS = ['MTN', 'Moov Africa', 'Celtiis']
 
-function genererReference() {
-  const d = new Date()
-  const jour = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0')
-  return 'EDG' + jour + '-' + String(Math.floor(Math.random() * 100000)).padStart(5, '0')
-}
-
 export default function PaiementMomo() {
   const [etape, setEtape] = useState(1) // 1 détails, 2 en cours, 3 résultat
-  const [enfantId, setEnfantId] = useState(enfants[0].id)
+  const [enfants, setEnfants] = useState([])
+  const [enfantId, setEnfantId] = useState('')
   const [trancheId, setTrancheId] = useState('')
   const [operateur, setOperateur] = useState('MTN')
   const [numero, setNumero] = useState('')
   const [erreur, setErreur] = useState('')
   const [resultat, setResultat] = useState(null) // { statut, reference }
 
-  const enfant = enfants.find((e) => e.id === Number(enfantId))
-  const tranchesEnfant = tranches.filter(
-    (t) => t.enfant_id === Number(enfantId) && t.statut === 'a_payer'
-  )
-  const tranche = tranchesEnfant.find((t) => t.id === Number(trancheId))
+  function charger() {
+    api.get('/paiements/a-payer')
+      .then((res) => {
+        setEnfants(res.data)
+        if (res.data.length) setEnfantId(res.data[0].enfant_id)
+      })
+      .catch(() => setErreur('Impossible de charger vos enfants.'))
+  }
 
-  // Étape 2 : on simule l'attente de la validation sur le téléphone
   useEffect(() => {
-    if (etape !== 2) return
-    const minuteur = setTimeout(() => {
-      const echoue = numero.endsWith('0') // simulation : un numéro finissant par 0 échoue
-      setResultat({ statut: echoue ? 'echoue' : 'valide', reference: genererReference() })
-      setEtape(3)
-    }, 2500)
-    return () => clearTimeout(minuteur)
-  }, [etape, numero])
+    charger()
+  }, [])
+
+  const enfant = enfants.find((e) => e.enfant_id === Number(enfantId))
+  const tranchesEnfant = enfant ? enfant.tranches.filter((t) => t.reste > 0) : []
+  const tranche = tranchesEnfant.find((t) => t.id === Number(trancheId))
 
   function changerEnfant(e) {
     setEnfantId(e.target.value)
     setTrancheId('')
   }
 
-  function payer(e) {
+  async function payer(e) {
     e.preventDefault()
     const chiffres = numero.replace(/\s/g, '')
     if (!tranche) return setErreur('Choisissez une tranche à payer.')
@@ -53,10 +49,36 @@ export default function PaiementMomo() {
     setErreur('')
     setNumero(chiffres)
     setEtape(2)
+
+    try {
+      // 1) on crée le paiement (statut en_attente)
+      const { data: paiement } = await api.post('/paiements', {
+        inscription_id: enfant.inscription_id,
+        tranche_id: tranche.id,
+        operateur,
+        numero_momo: chiffres,
+      })
+
+      // 2) on simule l'attente de la validation sur le téléphone
+      await new Promise((r) => setTimeout(r, 2500))
+
+      // 3) on confirme (un numéro finissant par 0 échoue, comme avant)
+      const { data } = await api.post('/paiements/' + paiement.id + '/confirmer', {
+        resultat: chiffres.endsWith('0') ? 'echoue' : 'valide',
+      })
+
+      setResultat({ statut: data.statut, reference: data.reference })
+      setEtape(3)
+    } catch (err) {
+      setErreur(err.response?.data?.message || 'Erreur pendant le paiement.')
+      setEtape(1)
+    }
   }
 
   function recommencer() {
     setResultat(null)
+    setTrancheId('')
+    charger()
     setEtape(1)
   }
 
@@ -93,7 +115,7 @@ export default function PaiementMomo() {
                 Enfant *
                 <select value={enfantId} onChange={changerEnfant}>
                   {enfants.map((e) => (
-                    <option key={e.id} value={e.id}>{e.prenom} {e.nom} ({e.classe})</option>
+                    <option key={e.enfant_id} value={e.enfant_id}>{e.prenom} {e.nom}</option>
                   ))}
                 </select>
               </label>
@@ -103,7 +125,7 @@ export default function PaiementMomo() {
                   <option value="">Choisir une tranche</option>
                   {tranchesEnfant.map((t) => (
                     <option key={t.id} value={t.id}>
-                      {t.libelle} : {montant(t.montant)} (échéance {t.echeance})
+                      {t.frais} - tranche {t.numero} : {montant(t.reste)} (échéance {t.date_limite})
                     </option>
                   ))}
                 </select>
@@ -135,7 +157,7 @@ export default function PaiementMomo() {
               </label>
             </div>
 
-            {tranchesEnfant.length === 0 && (
+            {enfant && tranchesEnfant.length === 0 && (
               <p className="texte-doux">Aucune tranche à payer pour cet enfant.</p>
             )}
 
@@ -147,11 +169,10 @@ export default function PaiementMomo() {
 
           <div className="carte apercu">
             <h2 className="section-titre">Récapitulatif</h2>
-            <strong>{enfant.prenom} {enfant.nom}</strong>
-            <span className="texte-doux">Classe : {enfant.classe}</span>
-            <span className="texte-doux">Frais : {tranche ? tranche.libelle : '—'}</span>
+            {enfant && <strong>{enfant.prenom} {enfant.nom}</strong>}
+            <span className="texte-doux">Frais : {tranche ? tranche.frais : '—'}</span>
             <span className="texte-doux">Opérateur : {operateur}</span>
-            <strong className="montant-rouge">{tranche ? montant(tranche.montant) : '0 FCFA'}</strong>
+            <strong className="montant-rouge">{tranche ? montant(tranche.reste) : '0 FCFA'}</strong>
           </div>
         </div>
       )}
@@ -160,7 +181,7 @@ export default function PaiementMomo() {
         <div className="carte">
           <h2 className="section-titre"><Loader size={20} className="tourne" /> Paiement en cours...</h2>
           <p>
-            Une demande de {montant(tranche.montant)} a été envoyée au {numero} ({operateur}).
+            Une demande de {montant(tranche.reste)} a été envoyée au {numero} ({operateur}).
             Validez-la sur votre téléphone.
           </p>
           <p className="texte-doux">Statut : en attente</p>
@@ -176,9 +197,8 @@ export default function PaiementMomo() {
               <div className="liste-lignes">
                 <div className="ligne"><span className="texte-doux">Référence</span><strong>{resultat.reference}</strong></div>
                 <div className="ligne"><span className="texte-doux">Élève</span><strong>{enfant.prenom} {enfant.nom}</strong></div>
-                <div className="ligne"><span className="texte-doux">Classe</span><strong>{enfant.classe}</strong></div>
-                <div className="ligne"><span className="texte-doux">Frais</span><strong>{tranche.libelle}</strong></div>
-                <div className="ligne"><span className="texte-doux">Montant payé</span><strong className="montant-vert">{montant(tranche.montant)}</strong></div>
+                <div className="ligne"><span className="texte-doux">Frais</span><strong>{tranche.frais}</strong></div>
+                <div className="ligne"><span className="texte-doux">Montant payé</span><strong className="montant-vert">{montant(tranche.reste)}</strong></div>
                 <div className="ligne"><span className="texte-doux">Mode de paiement</span><strong>{operateur} Mobile Money</strong></div>
                 <div className="ligne"><span className="texte-doux">Date</span><strong>{new Date().toLocaleString('fr-FR')}</strong></div>
               </div>

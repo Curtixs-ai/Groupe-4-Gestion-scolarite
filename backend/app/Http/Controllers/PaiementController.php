@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use App\Models\Paiement;
+use App\Services\NotificationService;
 
 class PaiementController extends Controller
 {
@@ -163,7 +165,7 @@ class PaiementController extends Controller
         $donnees = $request->validate([
             'inscription_id' => 'required|integer|exists:inscriptions,id',
             'tranche_id'     => 'required|integer|exists:tranches,id',
-            'operateur'      => 'required|in:MTN,Moov Africa,Airtel',
+            'operateur'      => 'required|in:MTN,Moov Africa,Celtiis',
             'numero_momo'    => 'required|string|min:8|max:20',
         ]);
 
@@ -248,6 +250,14 @@ class PaiementController extends Controller
             'date_paiement' => $statut === 'valide' ? now() : null,
             'updated_at'    => now(),
         ]);
+        $paiementModele = Paiement::find($id);
+        $notifications = app(NotificationService::class);
+
+            if ($statut === 'valide') {
+                $notifications->paiementValide($paiementModele);
+            } else {
+                $notifications->paiementEchoue($paiementModele);
+            }
 
         return $this->show($request, $id);
     }

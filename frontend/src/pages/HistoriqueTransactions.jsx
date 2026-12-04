@@ -1,18 +1,39 @@
-import { useState } from 'react'
+import { useState , useEffect } from 'react'
 import { History } from 'lucide-react'
 import Banniere from '../components/Banniere'
-import { enfants, transactions, montant } from '../data/exemples'
+import { montant } from '../data/exemples'
+import api from '../services/api'
 
 const LIBELLES = { valide: 'Réussi', en_attente: 'En attente', echoue: 'Échoué' }
 
 export default function HistoriqueTransactions() {
   const [enfantId, setEnfantId] = useState('tous')
   const [statut, setStatut] = useState('tous')
+  const [transactions, setTransactions] = useState([])
+  const [erreur, setErreur] = useState('')
 
-  const nomEnfant = (id) => {
-    const e = enfants.find((x) => x.id === id)
-    return e ? e.prenom + ' ' + e.nom : ''
-  }
+  useEffect(() => {
+    api.get('/paiements')
+      .then((res) =>
+        setTransactions(
+          res.data.map((p) => ({
+            id: p.id,
+            reference: p.reference,
+            date: (p.date || p.created_at || '').slice(0, 10),
+            enfant_id: p.enfant_id,
+            enfant: p.enfant_prenom + ' ' + p.enfant_nom,
+            type: p.frais,
+            montant: Number(p.montant),
+            statut: p.statut,
+          }))
+        )
+      )
+      .catch(() => setErreur('Impossible de charger les paiements.'))
+  }, [])
+
+  const enfants = [
+    ...new Map(transactions.map((t) => [t.enfant_id, { id: t.enfant_id, nom: t.enfant }])).values(),
+  ]
 
   const liste = transactions.filter(
     (t) =>
@@ -45,7 +66,7 @@ export default function HistoriqueTransactions() {
             <select value={enfantId} onChange={(e) => setEnfantId(e.target.value)}>
               <option value="tous">Tous les enfants</option>
               {enfants.map((e) => (
-                <option key={e.id} value={e.id}>{e.prenom} {e.nom}</option>
+                <option key={e.id} value={e.id}>{e.nom}</option>
               ))}
             </select>
           </label>
@@ -80,7 +101,7 @@ export default function HistoriqueTransactions() {
                   <tr key={t.id}>
                     <td>{t.date}</td>
                     <td>{t.reference}</td>
-                    <td>{nomEnfant(t.enfant_id)}</td>
+                    <td>{t.enfant}</td>
                     <td>{t.type}</td>
                     <td>{montant(t.montant)}</td>
                     <td>
