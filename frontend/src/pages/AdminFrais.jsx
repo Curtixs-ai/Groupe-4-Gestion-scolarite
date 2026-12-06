@@ -1,11 +1,16 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Wallet, Save } from 'lucide-react'
 import Banniere from '../components/Banniere'
 import { lireTarifs, enregistrerTarifs } from '../data/tarifs'
 import { montant } from '../data/exemples'
+import { lireTarifsApi } from '../services/fraisService'
 
 export default function AdminFrais() {
-  const [liste, setListe] = useState(lireTarifs)
+ const [liste, setListe] = useState([])
+
+useEffect(() => {
+  lireTarifsApi().then(setListe).catch(() => setErreur("Impossible de charger les frais."))
+}, [])
   const [erreur, setErreur] = useState('')
   const [succes, setSucces] = useState('')
   function modifier(cycle, champ, valeur) {

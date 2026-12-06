@@ -19,3 +19,5 @@ class Frais extends Model
         return $this->hasMany(Tranche::class)->orderBy('numero');
     }
 }
+
+ 
