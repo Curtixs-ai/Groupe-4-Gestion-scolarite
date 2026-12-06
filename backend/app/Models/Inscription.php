@@ -3,23 +3,37 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Inscription extends Model
 {
-    protected $fillable = ['enfant_id', 'annee_scolaire_id', 'classe_id', 'statut'];
+    protected $table = 'inscriptions';
 
-    public function enfant()
+    protected $fillable = [
+        'enfant_id',
+        'annee_scolaire_id',
+        'classe_id',
+        'statut',
+    ];
+
+    public function enfant(): BelongsTo
     {
-        return $this->belongsTo(Eleve::class);
+        return $this->belongsTo(Enfant::class, 'enfant_id');
     }
 
-    public function classe()
+    /** Le modèle Classe est fourni par le responsable de la partie commune. */
+    public function classe(): BelongsTo
     {
-        return $this->belongsTo(Classe::class);
+        return $this->belongsTo(Classe::class, 'classe_id');
     }
 
-    public function paiements()
+    /** Le modèle AnneeScolaire est fourni par le responsable de la partie commune. */
+    public function anneeScolaire(): BelongsTo
     {
-        return $this->hasMany(Paiement::class);
+        return $this->belongsTo(AnneeScolaire::class, 'annee_scolaire_id');
+    }
+        public function paiements()
+    {
+        return $this->hasMany(Paiement::class, 'inscription_id');
     }
 }

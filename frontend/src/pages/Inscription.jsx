@@ -4,84 +4,52 @@ import { useAuth } from '../context/AuthContext'
 import ChampCode from '../components/ChampCode'
 
 export default function Inscription() {
-  const { register } = useAuth()
+  const { register, login } = useAuth()
   const navigate = useNavigate()
-
-  const [nom, setNom] = useState('')
-  const [telephone, setTelephone] = useState('')
-  const [code, setCode] = useState('') // c'est le mot de passe
+  const [form, setForm] = useState({ nom: '', prenom: '', telephone: '', email: '' })
+  const [code, setCode] = useState('')
   const [erreur, setErreur] = useState('')
+  const [chargement, setChargement] = useState(false)
 
-  const handleSubmit = async (e) => {
+  const modifier = (e) => setForm({ ...form, [e.target.name]: e.target.value })
+
+  const creerCompte = async (e) => {
     e.preventDefault()
     setErreur('')
-
-    if (!/^[0-9]{8,10}$/.test(telephone)) {
-      setErreur('Le numéro de téléphone doit contenir 8 à 10 chiffres (exemple : 97000000).')
+    if (!/^[0-9]{8,10}$/.test(form.telephone)) {
+      setErreur('Le téléphone doit contenir 8 à 10 chiffres.')
       return
     }
     if (code.length < 6) {
       setErreur('Le mot de passe doit contenir au moins 6 caractères.')
       return
     }
-
+    setChargement(true)
     try {
-      const user = await register(nom, telephone, code)
+      await register(form.nom, form.prenom, form.telephone, form.email, code)
+      const user = await login(form.telephone, code)
       navigate('/' + user.role)
     } catch (err) {
       setErreur(err.response?.data?.message || err.message)
+    } finally {
+      setChargement(false)
     }
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-carte">
-        <h1>Créer un compte</h1>
-        <p className="texte-doux">Remplissez les trois champs pour créer votre espace parent.</p>
-        <form onSubmit={handleSubmit}>
-          {erreur && <p className="message-erreur">{erreur}</p>}
-
-          <label className="auth-champ">
-            <span>Nom complet</span>
-            <input
-              type="text"
-              placeholder="Exemple : Komlan Yao"
-              value={nom}
-              onChange={(e) => setNom(e.target.value)}
-              required
-            />
-          </label>
-
-          <label className="auth-champ">
-            <span>Numéro de téléphone</span>
-            <input
-              type="tel"
-              placeholder="Exemple : 97000000"
-              value={telephone}
-              onChange={(e) => setTelephone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-              required
-            />
-            <small className="auth-aide">8 à 10 chiffres, sans espace.</small>
-          </label>
-
-          <label className="auth-champ">
-            <span>Mot de passe</span>
-            <ChampCode
-              placeholder="Au moins 6 caractères"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-            />
-            <small className="auth-aide">
-              Au moins 6 caractères, lettres et/ou chiffres. Retenez-le : il vous servira à vous connecter.
-            </small>
-          </label>
-
-          <button type="submit" className="btn btn-principal">S'inscrire</button>
-        </form>
-        <p className="auth-pied">
-          Déjà un compte ? <Link to="/connexion">Se connecter</Link>
-        </p>
-      </div>
-    </div>
+    <div className="auth-page"><div className="auth-carte">
+      <h1>Créer un compte parent</h1>
+      <p className="texte-doux">Renseignez vos informations pour créer votre compte.</p>
+      <form onSubmit={creerCompte}>
+        {erreur && <p className="message-erreur">{erreur}</p>}
+        <input name="nom" placeholder="Nom" value={form.nom} onChange={modifier} required />
+        <input name="prenom" placeholder="Prénom" value={form.prenom} onChange={modifier} required />
+        <input name="telephone" type="tel" placeholder="Numéro de téléphone" value={form.telephone} onChange={modifier} required />
+        <input name="email" type="email" placeholder="E-mail (facultatif)" value={form.email} onChange={modifier} />
+        <ChampCode placeholder="Mot de passe (6 caractères minimum)" value={code} onChange={(e) => setCode(e.target.value)} />
+        <button disabled={chargement} type="submit" className="btn btn-principal">{chargement ? 'Création...' : 'Créer mon compte'}</button>
+      </form>
+      <p className="auth-pied">Déjà un compte ? <Link to="/connexion">Se connecter</Link></p>
+    </div></div>
   )
 }
