@@ -23,6 +23,7 @@ Route::get('/user', function (Request $request) {
 // Partie 3 : frais
 Route::get('/frais', [FraisController::class, 'index']);
 Route::post('/frais', [FraisController::class, 'store']);
+Route::put('/frais/tarifs', [FraisController::class, 'enregistrerTarifs']);
 Route::post('/frais/{frais}/tranches', [FraisController::class, 'storeTranche']);
  Route::get('/inscriptions/{inscription}/solde', [SoldeController::class, 'show']);
 

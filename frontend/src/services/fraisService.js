@@ -22,3 +22,7 @@ export async function lireTarifsApi() {
 
   return Object.values(parCycle)
 }
+
+export async function enregistrerTarifsApi(tarifs) {
+  await axios.put(API + '/frais/tarifs', { tarifs })
+}

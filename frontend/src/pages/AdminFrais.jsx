@@ -3,7 +3,7 @@ import { Wallet, Save } from 'lucide-react'
 import Banniere from '../components/Banniere'
 import { lireTarifs, enregistrerTarifs } from '../data/tarifs'
 import { montant } from '../data/exemples'
-import { lireTarifsApi } from '../services/fraisService'
+import { lireTarifsApi, enregistrerTarifsApi } from '../services/fraisService'
 
 export default function AdminFrais() {
  const [liste, setListe] = useState([])
@@ -40,10 +40,13 @@ useEffect(() => {
       return
     }
 
-    enregistrerTarifs(convertie)
+   enregistrerTarifsApi(convertie)
+  .then(() => {
     setListe(convertie)
     setErreur('')
     setSucces('Les tarifs ont été enregistrés.')
+  })
+  .catch(() => setErreur("L'enregistrement a échoué."))
   }
 
   // Montant d'une tranche = scolarité divisée par le nombre de tranches
