@@ -4,6 +4,7 @@ import Banniere from '../components/Banniere'
 import { lireTarifs, enregistrerTarifs } from '../data/tarifs'
 import { montant } from '../data/exemples'
 import { lireTarifsApi, enregistrerTarifsApi } from '../services/fraisService'
+import ArticlesFrais from '../components/ArticlesFrais'
 
 export default function AdminFrais() {
  const [liste, setListe] = useState([])
@@ -13,6 +14,7 @@ useEffect(() => {
 }, [])
   const [erreur, setErreur] = useState('')
   const [succes, setSucces] = useState('')
+  const [onglet, setOnglet] = useState('scolarite')
   function modifier(cycle, champ, valeur) {
   setSucces('')
   setListe(liste.map((t) => (t.cycle === cycle ? { ...t, [champ]: valeur } : t)))
@@ -62,7 +64,11 @@ useEffect(() => {
         sousTitre="Fixez les prix de chaque cycle. Le comptable veillera à leur application."
         icone={<Wallet size={28} />}
       />
-
+      <div style={{ display: 'flex', gap: 8, margin: '16px 0' }}>
+         <button className={'btn ' + (onglet === 'scolarite' ? 'btn-principal' : '')} onClick={() => setOnglet('scolarite')}>Scolarité</button>
+         <button className={'btn ' + (onglet === 'generaux' ? 'btn-principal' : '')} onClick={() => setOnglet('generaux')}>Frais généraux</button>
+      </div>
+      {onglet === 'scolarite' && (
       <div className="carte">
         {erreur && <p className="message-erreur">{erreur}</p>}
         {succes && <p className="message-succes">{succes}</p>}
@@ -134,6 +140,13 @@ useEffect(() => {
           </button>
         </div>
       </div>
+      )}
+
+      {onglet === 'generaux' && (
+        <div className="carte">
+          <ArticlesFrais />
+        </div>
+      )}
     </div>
   )
 }

@@ -32,7 +32,15 @@ export default function PaiementMomo() {
 
   const enfant = enfants.find((e) => e.enfant_id === Number(enfantId))
   const tranchesEnfant = enfant ? enfant.tranches.filter((t) => t.reste > 0) : []
-  const tranche = tranchesEnfant.find((t) => t.id === Number(trancheId))
+  const articlesEnfant = enfant ? (enfant.articles || []).filter((a) => a.reste > 0) : []
+  const tranche = tranchesEnfant.find((t) => 't-' + t.id === trancheId)
+  const article = articlesEnfant.find((a) => 'a-' + a.id === trancheId)
+  // ce que le parent est en train de payer : une tranche ou un article
+  const aPayer = tranche
+    ? { frais: tranche.frais + ' - tranche ' + tranche.numero, reste: tranche.reste }
+    : article
+      ? { frais: article.libelle, reste: article.reste }
+      : null
 
   function changerEnfant(e) {
     setEnfantId(e.target.value)
@@ -42,7 +50,7 @@ export default function PaiementMomo() {
   async function payer(e) {
     e.preventDefault()
     const chiffres = numero.replace(/\s/g, '')
-    if (!tranche) return setErreur('Choisissez une tranche à payer.')
+    if (!aPayer) return setErreur('Choisissez ce que vous voulez payer.')
     if (!/^\d{8,10}$/.test(chiffres)) {
       return setErreur('Entrez un numéro Mobile Money valide (8 à 10 chiffres).')
     }
@@ -54,7 +62,7 @@ export default function PaiementMomo() {
       // 1) on crée le paiement (statut en_attente)
       const { data: paiement } = await api.post('/paiements', {
         inscription_id: enfant.inscription_id,
-        tranche_id: tranche.id,
+        ...(tranche ? { tranche_id: tranche.id } : { frais_id: article.id }),
         operateur,
         numero_momo: chiffres,
       })
@@ -120,14 +128,27 @@ export default function PaiementMomo() {
                 </select>
               </label>
               <label className="champ">
-                Tranche à payer *
+                À payer *
                 <select value={trancheId} onChange={(e) => setTrancheId(e.target.value)}>
-                  <option value="">Choisir une tranche</option>
-                  {tranchesEnfant.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.frais} - tranche {t.numero} : {montant(t.reste)} (échéance {t.date_limite})
-                    </option>
-                  ))}
+                  <option value="">Choisir ce que vous payez</option>
+                  {tranchesEnfant.length > 0 && (
+                    <optgroup label="Scolarité">
+                      {tranchesEnfant.map((t) => (
+                        <option key={'t' + t.id} value={'t-' + t.id}>
+                          {t.frais} - tranche {t.numero} : {montant(t.reste)} (échéance {t.date_limite})
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {articlesEnfant.length > 0 && (
+                    <optgroup label="Frais généraux">
+                      {articlesEnfant.map((a) => (
+                        <option key={'a' + a.id} value={'a-' + a.id}>
+                          {a.libelle} : {montant(a.reste)}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
                 </select>
               </label>
               <div className="champ">
@@ -157,8 +178,8 @@ export default function PaiementMomo() {
               </label>
             </div>
 
-            {enfant && tranchesEnfant.length === 0 && (
-              <p className="texte-doux">Aucune tranche à payer pour cet enfant.</p>
+            {enfant && tranchesEnfant.length === 0 && articlesEnfant.length === 0 && (
+              <p className="texte-doux">Rien à payer pour cet enfant.</p>
             )}
 
             <div className="formulaire-actions">
@@ -170,9 +191,9 @@ export default function PaiementMomo() {
           <div className="carte apercu">
             <h2 className="section-titre">Récapitulatif</h2>
             {enfant && <strong>{enfant.prenom} {enfant.nom}</strong>}
-            <span className="texte-doux">Frais : {tranche ? tranche.frais : '—'}</span>
+            <span className="texte-doux">Frais : {aPayer ? aPayer.frais : '—'}</span>
             <span className="texte-doux">Opérateur : {operateur}</span>
-            <strong className="montant-rouge">{tranche ? montant(tranche.reste) : '0 FCFA'}</strong>
+            <strong className="montant-rouge">{aPayer ? montant(aPayer.reste) : '0 FCFA'}</strong>
           </div>
         </div>
       )}
@@ -181,7 +202,7 @@ export default function PaiementMomo() {
         <div className="carte">
           <h2 className="section-titre"><Loader size={20} className="tourne" /> Paiement en cours...</h2>
           <p>
-            Une demande de {montant(tranche.reste)} a été envoyée au {numero} ({operateur}).
+            Une demande de {montant(aPayer.reste)} a été envoyée au {numero} ({operateur}).
             Validez-la sur votre téléphone.
           </p>
           <p className="texte-doux">Statut : en attente</p>
@@ -197,8 +218,8 @@ export default function PaiementMomo() {
               <div className="liste-lignes">
                 <div className="ligne"><span className="texte-doux">Référence</span><strong>{resultat.reference}</strong></div>
                 <div className="ligne"><span className="texte-doux">Élève</span><strong>{enfant.prenom} {enfant.nom}</strong></div>
-                <div className="ligne"><span className="texte-doux">Frais</span><strong>{tranche.frais}</strong></div>
-                <div className="ligne"><span className="texte-doux">Montant payé</span><strong className="montant-vert">{montant(tranche.reste)}</strong></div>
+                <div className="ligne"><span className="texte-doux">Frais</span><strong>{aPayer.frais}</strong></div>
+                <div className="ligne"><span className="texte-doux">Montant payé</span><strong className="montant-vert">{montant(aPayer.reste)}</strong></div>
                 <div className="ligne"><span className="texte-doux">Mode de paiement</span><strong>{operateur} Mobile Money</strong></div>
                 <div className="ligne"><span className="texte-doux">Date</span><strong>{new Date().toLocaleString('fr-FR')}</strong></div>
               </div>

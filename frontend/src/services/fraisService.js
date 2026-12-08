@@ -26,3 +26,7 @@ export async function lireTarifsApi() {
 export async function enregistrerTarifsApi(tarifs) {
   await axios.put(API + '/frais/tarifs', { tarifs })
 }
+export const lireArticlesApi = () => axios.get(API + '/frais/articles').then((r) => r.data)
+export const creerArticleApi = (donnees) => axios.post(API + '/frais/articles', donnees).then((r) => r.data)
+export const modifierArticleApi = (id, donnees) => axios.put(API + '/frais/articles/' + id, donnees).then((r) => r.data)
+export const supprimerArticleApi = (id) => axios.delete(API + '/frais/articles/' + id).then((r) => r.data)
