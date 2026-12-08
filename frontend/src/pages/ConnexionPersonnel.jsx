@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import { Lock } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import ChampCode from '../components/ChampCode'
+import AuthLayout from '../components/AuthLayout'
 
 export default function ConnexionPersonnel() {
   const { loginStaff } = useAuth()
@@ -23,30 +25,39 @@ export default function ConnexionPersonnel() {
   }
 
   return (
-    <div className="auth-page">
+    <AuthLayout
+      variante="personnel"
+      titre="Bienvenue sur"
+      accent="EduGestion !"
+      texte="Simplifiez la gestion de votre établissement scolaire."
+    >
       <div className="auth-carte">
-        <h1>Espace personnel</h1>
-        <p className="texte-doux">Comptables et administrateurs : connectez-vous.</p>
+        <div className="auth-icone"><Lock size={32} /></div>
+        <h1>Connexion</h1>
+        <p className="texte-doux">Accédez à votre espace personnel.</p>
         <form onSubmit={handleSubmit}>
           {erreur && <p className="message-erreur">{erreur}</p>}
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-        <ChampCode
-            placeholder="Mot de passe"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+          <label className="auth-champ">
+            <span>Adresse e-mail</span>
+            <input
+              type="email"
+              placeholder="Votre adresse e-mail"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </label>
+          <label className="auth-champ">
+            <span>Mot de passe</span>
+            <ChampCode
+              placeholder="Votre mot de passe"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
           <button type="submit" className="btn btn-principal">Se connecter</button>
         </form>
-        <p className="auth-pied">
-          <Link to="/connexion">Retour à l'espace parent</Link>
-        </p>
       </div>
-    </div>
+    </AuthLayout>
   )
 }

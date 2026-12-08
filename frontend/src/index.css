@@ -466,3 +466,126 @@ a {
 .auth-champ input { width: 100%; padding: 10px 12px; border: 1px solid var(--bordure); border-radius: 8px; font-size: 0.95rem; }
 .auth-champ input:focus { outline: 2px solid var(--bleu-clair); border-color: var(--bleu); }
 .auth-aide { color: var(--texte-doux); font-size: 0.8rem; font-weight: 400; }
+/* ===== Pages de connexion : en-tête EduGestion, image à gauche, formulaire à droite ===== */
+.auth-ecran {
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #f4f7ff;
+}
+
+/* En-tête */
+.auth-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 40px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(20, 60, 190, 0.08);
+}
+.auth-logo { display: flex; align-items: center; gap: 12px; color: #1e3fbf; text-decoration: none; }
+.auth-logo strong { display: block; font-size: 1.25rem; line-height: 1.1; }
+.auth-logo small { display: block; color: #5b6b8c; font-size: 0.75rem; }
+.auth-lien-espace {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border: 1px solid #c9d5f5; border-radius: 999px;
+  color: #1e3fbf; text-decoration: none; font-size: 0.9rem;
+}
+.auth-lien-espace:hover { background: #eef3ff; }
+
+/* Deux colonnes : image plus étroite, formulaire plus large */
+.auth-split {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 0.8fr 1fr;
+}
+
+.auth-visuel {
+  color: #fff;
+  padding: 36px 56px 36px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 20px;
+  border-radius: 0 160px 160px 0;
+  /* Texte sur le bleu en haut, personnes visibles en bas. Pour changer l'image : remplace fond-auth.jpg */
+  background:
+    linear-gradient(180deg, rgba(20, 60, 190, 0.95) 0%, rgba(20, 60, 190, 0.8) 45%, rgba(20, 60, 190, 0) 78%),
+    url('/fond-auth.jpg') 25% bottom / cover no-repeat;
+}
+
+.auth-titre { font-size: 2.4rem; line-height: 1.1; margin: 0; }
+.auth-titre span { color: #ffc928; }
+.auth-visuel p { max-width: 420px; margin: 0; opacity: 0.95; }
+
+.auth-avantages { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 14px; }
+.auth-avantages li { display: flex; gap: 12px; align-items: center; }
+.auth-avantages .puce {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: #fff; color: #1e3fbf;
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.auth-avantages small { display: block; opacity: 0.85; }
+
+/* Côté formulaire : grande carte + vagues bleu ciel en arrière-plan */
+.auth-formulaire {
+  display: grid; place-items: center; padding: 16px 12px 16px 0; min-height: 0; overflow-y: auto;
+  background:
+    radial-gradient(ellipse 70% 45% at 100% 0%, rgba(120, 170, 255, 0.35), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 0% 100%, rgba(120, 170, 255, 0.28), transparent 70%),
+    radial-gradient(ellipse 45% 30% at 85% 100%, rgba(255, 255, 255, 0.9), transparent 70%),
+    linear-gradient(160deg, #eaf1ff 0%, #f6f9ff 55%, #dfeaff 100%);
+}
+.auth-formulaire .auth-carte {
+  width: 100%; max-width: 760px; margin-left: -48px; padding: clamp(20px, 3.5vh, 40px) 56px;
+  background: #fff; border-radius: 28px;
+  box-shadow: 0 20px 50px rgba(30, 63, 191, 0.12);
+}
+.auth-formulaire .auth-carte h1 { font-size: 1.8rem; text-align: center; margin: 0 0 6px; }
+.auth-formulaire .auth-carte .texte-doux { text-align: center; margin-bottom: clamp(10px, 2vh, 20px); }
+.auth-icone {
+  width: 60px; height: 60px; margin: 0 auto 8px; border-radius: 50%;
+  background: #e3ebff; color: #1e3fbf; display: grid; place-items: center;
+}
+
+/* Champs : même style partout (parent, inscription, personnel) */
+.auth-formulaire .auth-champ { display: grid; gap: 5px; margin-bottom: clamp(8px, 1.8vh, 14px); }
+.auth-formulaire .auth-champ > span:first-child { font-weight: 600; color: #33415c; font-size: 0.9rem; }
+.auth-formulaire .auth-champ input {
+  width: 100%; box-sizing: border-box; padding: clamp(9px, 1.6vh, 13px) 16px;
+  border: 1px solid #d5def5; border-radius: 12px; background: #f4f7ff; font-size: 1rem;
+}
+.auth-formulaire .auth-champ input:focus { outline: 2px solid #3d63e6; background: #fff; }
+.auth-formulaire .btn-principal { width: 100%; padding: clamp(10px, 1.8vh, 14px); border-radius: 12px; font-size: 1.05rem; margin-top: 4px; }
+
+/* Variante personnel : photo de l'école */
+.auth-visuel-personnel {
+  background:
+    linear-gradient(180deg, rgba(20, 60, 190, 0.95) 0%, rgba(20, 60, 190, 0.75) 40%, rgba(20, 60, 190, 0) 70%),
+    url('/fond-personnel.jpg') center bottom / cover no-repeat;
+}
+
+/* Pied de page */
+.auth-bas {
+  display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+  padding: 10px 40px; background: #fff; color: #33415c; font-size: 0.9rem;
+  box-shadow: 0 -2px 10px rgba(20, 60, 190, 0.06);
+}
+.auth-bas-item { display: inline-flex; align-items: center; gap: 8px; color: #1e3fbf; font-weight: 600; }
+.auth-bas-droits { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+
+@media (max-width: 820px) {
+  .auth-ecran { height: auto; min-height: 100vh; overflow: visible; }
+  .auth-formulaire { padding: 24px 16px; }
+  .auth-formulaire .auth-carte { margin-left: 0; }
+  .auth-entete { padding: 12px 16px; }
+  .auth-logo small { display: none; }
+  .auth-split { grid-template-columns: 1fr; }
+  .auth-visuel { padding: 28px 24px; border-radius: 0 0 36px 36px; }
+  .auth-titre { font-size: 1.8rem; }
+  .auth-formulaire .auth-carte { padding: 28px 22px; }
+  .auth-bas { padding: 12px 16px; gap: 12px; }
+  .auth-bas-droits { margin-left: 0; }
+}

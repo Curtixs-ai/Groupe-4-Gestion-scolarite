@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { Users } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import ChampCode from '../components/ChampCode'
+import AuthLayout from '../components/AuthLayout'
 
 export default function Connexion() {
   const { login } = useAuth()
@@ -26,9 +28,14 @@ export default function Connexion() {
   }
 
   return (
-    <div className="auth-page">
+    <AuthLayout
+      titre="Connexion"
+      accent="Parent"
+      texte="Accédez facilement à votre espace pour suivre la scolarité de vos enfants."
+    >
       <div className="auth-carte">
-        <h1>Espace parent</h1>
+        <div className="auth-icone"><Users size={34} /></div>
+        <h1>Connexion Parent</h1>
         <p className="texte-doux">Connectez-vous avec votre numéro de téléphone et votre mot de passe.</p>
         <form onSubmit={handleSubmit}>
           {erreur && <p className="message-erreur">{erreur}</p>}
@@ -58,10 +65,9 @@ export default function Connexion() {
           </button>
         </form>
         <p className="auth-pied">
-          Pas encore de compte ? <Link to="/inscription">S'inscrire</Link><br />
-          <Link to="/connexion-personnel">Accès personnel (comptable / admin)</Link>
+          Pas encore de compte ? <Link to="/inscription">S'inscrire</Link>
         </p>
       </div>
-    </div>
+    </AuthLayout>
   )
 }

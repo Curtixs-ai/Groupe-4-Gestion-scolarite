@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { UserPlus } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import ChampCode from '../components/ChampCode'
+import AuthLayout from '../components/AuthLayout'
 
 export default function Inscription() {
   const { register, login } = useAuth()
@@ -37,19 +39,41 @@ export default function Inscription() {
   }
 
   return (
-    <div className="auth-page"><div className="auth-carte">
-      <h1>Créer un compte parent</h1>
-      <p className="texte-doux">Renseignez vos informations pour créer votre compte.</p>
-      <form onSubmit={creerCompte}>
-        {erreur && <p className="message-erreur">{erreur}</p>}
-        <input name="nom" placeholder="Nom" value={form.nom} onChange={modifier} required />
-        <input name="prenom" placeholder="Prénom" value={form.prenom} onChange={modifier} required />
-        <input name="telephone" type="tel" placeholder="Numéro de téléphone" value={form.telephone} onChange={modifier} required />
-        <input name="email" type="email" placeholder="E-mail (facultatif)" value={form.email} onChange={modifier} />
-        <ChampCode placeholder="Mot de passe (6 caractères minimum)" value={code} onChange={(e) => setCode(e.target.value)} />
-        <button disabled={chargement} type="submit" className="btn btn-principal">{chargement ? 'Création...' : 'Créer mon compte'}</button>
-      </form>
-      <p className="auth-pied">Déjà un compte ? <Link to="/connexion">Se connecter</Link></p>
-    </div></div>
+    <AuthLayout
+      titre="Créer un compte"
+      accent="Parent"
+      texte="Inscrivez-vous pour suivre la scolarité, les paiements et les notifications de vos enfants."
+    >
+      <div className="auth-carte">
+        <div className="auth-icone"><UserPlus size={32} /></div>
+        <h1>Créer un compte parent</h1>
+        <p className="texte-doux">Renseignez vos informations pour créer votre compte.</p>
+        <form onSubmit={creerCompte}>
+          {erreur && <p className="message-erreur">{erreur}</p>}
+          <label className="auth-champ">
+            <span>Nom</span>
+            <input name="nom" placeholder="Votre nom" value={form.nom} onChange={modifier} required />
+          </label>
+          <label className="auth-champ">
+            <span>Prénom</span>
+            <input name="prenom" placeholder="Votre prénom" value={form.prenom} onChange={modifier} required />
+          </label>
+          <label className="auth-champ">
+            <span>Numéro de téléphone</span>
+            <input name="telephone" type="tel" placeholder="Exemple : 97000000" value={form.telephone} onChange={modifier} required />
+          </label>
+          <label className="auth-champ">
+            <span>E-mail (facultatif)</span>
+            <input name="email" type="email" placeholder="Votre e-mail" value={form.email} onChange={modifier} />
+          </label>
+          <label className="auth-champ">
+            <span>Mot de passe</span>
+            <ChampCode placeholder="6 caractères minimum" value={code} onChange={(e) => setCode(e.target.value)} />
+          </label>
+          <button disabled={chargement} type="submit" className="btn btn-principal">{chargement ? 'Création...' : 'Créer mon compte'}</button>
+        </form>
+        <p className="auth-pied">Déjà un compte ? <Link to="/connexion">Se connecter</Link></p>
+      </div>
+    </AuthLayout>
   )
 }
