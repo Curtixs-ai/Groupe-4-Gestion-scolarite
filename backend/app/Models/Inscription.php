@@ -32,4 +32,8 @@ class Inscription extends Model
     {
         return $this->belongsTo(AnneeScolaire::class, 'annee_scolaire_id');
     }
+        public function paiements()
+    {
+        return $this->hasMany(Paiement::class, 'inscription_id');
+    }
 }
