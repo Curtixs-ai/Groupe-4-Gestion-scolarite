@@ -15,6 +15,11 @@ Ce document explique ce que la partie 7 fournit aux autres parties, et ce dont e
 | `backend/app/Services/RappelService.php` | Trouve les tranches à échéance et les élèves qui doivent encore payer |
 | `backend/app/Console/Commands/EnvoyerRappels.php` | La commande `rappels:envoyer`, planifiée chaque matin dans `routes/console.php` |
 | `backend/tests/Feature/RappelsEnvoyerTest.php` | Tests des rappels automatiques |
+| `backend/app/Http/Controllers/Api/RappelController.php` | API des règles de rappel du comptable (`/api/rappels`) |
+| `backend/tests/Feature/RappelApiTest.php` | Tests de l'API du comptable |
+| `frontend/src/pages/ComptableRappels.jsx` | Page « Gestion des rappels » du comptable |
+
+**Page du comptable** : elle appelle la vraie API, qui vérifie le rôle `comptable` comme les parties 4 et 6. Tant que la connexion du personnel est simulée dans le front (jeton `simulation-personnel`), la page affiche « le serveur ne reconnaît pas votre session ». Elle marchera dès que la connexion du personnel renverra un vrai jeton Sanctum.
 
 ## Routes du parent
 
