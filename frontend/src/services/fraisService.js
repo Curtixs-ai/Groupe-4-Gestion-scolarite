@@ -1,10 +1,8 @@
-import axios from 'axios'
-
-const API = 'http://127.0.0.1:8000/api'
+import api from './api'
 
 // Transforme les lignes "frais" de l'API en lignes "par cycle" pour la page
 export async function lireTarifsApi() {
-  const { data } = await axios.get(API + '/frais')
+  const { data } = await api.get('/frais')
   const parCycle = {}
 
   data.forEach((f) => {
@@ -24,5 +22,10 @@ export async function lireTarifsApi() {
 }
 
 export async function enregistrerTarifsApi(tarifs) {
-  await axios.put(API + '/frais/tarifs', { tarifs })
+  await api.put('/frais/tarifs', { tarifs })
 }
+
+export const lireArticlesApi = () => api.get('/frais/articles').then((r) => r.data)
+export const creerArticleApi = (donnees) => api.post('/frais/articles', donnees).then((r) => r.data)
+export const modifierArticleApi = (id, donnees) => api.put('/frais/articles/' + id, donnees).then((r) => r.data)
+export const supprimerArticleApi = (id) => api.delete('/frais/articles/' + id).then((r) => r.data)

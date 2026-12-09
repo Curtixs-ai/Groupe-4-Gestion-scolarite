@@ -91,4 +91,72 @@ class FraisController extends Controller
 
         return response()->json(['message' => 'Tarifs enregistrés']);
     }
+    // GET /api/frais/articles
+public function articles()
+{
+    $annee = AnneeScolaire::where('est_courante', true)->firstOrFail();
+
+    return Frais::with('cycle')
+        ->where('type', 'general')
+        ->where('annee_scolaire_id', $annee->id)
+        ->orderBy('libelle')
+        ->get();
+}
+
+// POST /api/frais/articles  (sans cycle_id = l'article est créé pour tous les cycles)
+public function storeArticle(Request $request)
+{
+    $data = $request->validate([
+        'libelle'  => 'required|string|max:120',
+        'montant'  => 'required|integer|min:0',
+        'cycle_id' => 'nullable|exists:cycles,id',
+    ]);
+
+    $annee = AnneeScolaire::where('est_courante', true)->firstOrFail();
+    $cycles = !empty($data['cycle_id'])
+        ? Cycle::where('id', $data['cycle_id'])->get()
+        : Cycle::all();
+
+    $crees = [];
+    foreach ($cycles as $cycle) {
+        $crees[] = Frais::updateOrCreate(
+            [
+                'annee_scolaire_id' => $annee->id,
+                'cycle_id'          => $cycle->id,
+                'type'              => 'general',
+                'libelle'           => $data['libelle'],
+            ],
+            ['statut_eleve' => 'tous', 'montant' => $data['montant']]
+        );
+    }
+
+    return response()->json($crees, 201);
+}
+
+// PUT /api/frais/articles/{frais}
+public function updateArticle(Request $request, Frais $frais)
+{
+    abort_unless($frais->type === 'general', 404);
+
+    $data = $request->validate([
+        'libelle' => 'required|string|max:120',
+        'montant' => 'required|integer|min:0',
+    ]);
+    $frais->update($data);
+
+    return $frais;
+}
+
+// DELETE /api/frais/articles/{frais}
+public function destroyArticle(Frais $frais)
+{
+    abort_unless($frais->type === 'general', 404);
+
+    if (DB::table('paiements')->where('frais_id', $frais->id)->exists()) {
+        return response()->json(['message' => 'Cet article a déjà des paiements : suppression impossible.'], 422);
+    }
+    $frais->delete();
+
+    return response()->json(['message' => 'Article supprimé']);
+}
 }

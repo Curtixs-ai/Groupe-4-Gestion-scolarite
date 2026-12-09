@@ -140,7 +140,24 @@ class PaiementController extends Controller
                     $t->reste = max(0, $t->montant - $paye);
                     return $t;
                 });
-
+            $articles = DB::table('frais')
+                ->where('type', 'general')
+                ->where('annee_scolaire_id', $i->annee_scolaire_id)
+                ->where('cycle_id', $i->cycle_id)
+                ->orderBy('libelle')
+                ->select('id', 'libelle', 'montant')
+                ->get()
+                ->map(function ($a) use ($i) {
+                    $paye = (int) DB::table('paiements')
+                        ->where('inscription_id', $i->inscription_id)
+                        ->where('frais_id', $a->id)
+                        ->whereNull('tranche_id')
+                        ->where('statut', 'valide')
+                        ->sum('montant');
+                    $a->paye = $paye;
+                    $a->reste = max(0, $a->montant - $paye);
+                    return $a;
+    });
             return [
                 'inscription_id' => $i->inscription_id,
                 'enfant_id' => $i->enfant_id,
@@ -148,6 +165,7 @@ class PaiementController extends Controller
                 'prenom' => $i->prenom,
                 'reste_total' => $tranches->sum('reste'),
                 'tranches' => $tranches,
+                'articles' => $articles,
             ];
         });
 
@@ -164,7 +182,8 @@ class PaiementController extends Controller
 
         $donnees = $request->validate([
             'inscription_id' => 'required|integer|exists:inscriptions,id',
-            'tranche_id'     => 'required|integer|exists:tranches,id',
+            'tranche_id'     => 'nullable|integer|exists:tranches,id|required_without:frais_id',
+            'frais_id'       => 'nullable|integer|exists:frais,id|required_without:tranche_id',
             'operateur'      => 'required|in:MTN,Moov Africa,Celtiis',
             'numero_momo'    => 'required|string|min:8|max:20',
         ]);
@@ -180,7 +199,48 @@ class PaiementController extends Controller
         if (!$inscription) {
             return response()->json(['message' => 'Cet enfant n’est pas rattaché à votre compte.'], 403);
         }
+        // Paiement d'un article (frais généraux)
+        if (empty($donnees['tranche_id'])) {
+            $cycleId = DB::table('classes')->where('id', $inscription->classe_id)->value('cycle_id');
+            $article = DB::table('frais')
+                ->where('id', $donnees['frais_id'])
+                ->where('type', 'general')
+                ->first();
 
+            if (!$article
+                || $article->annee_scolaire_id != $inscription->annee_scolaire_id
+                || $article->cycle_id != $cycleId) {
+                return response()->json(['message' => 'Article introuvable pour cet enfant.'], 422);
+            }
+
+            $dejaPaye = DB::table('paiements')
+                ->where('inscription_id', $inscription->id)
+                ->where('frais_id', $article->id)
+                ->whereNull('tranche_id')
+                ->where('statut', 'valide')
+                ->sum('montant');
+
+            $reste = $article->montant - $dejaPaye;
+            if ($reste <= 0) {
+                return response()->json(['message' => 'Cet article est déjà payé.'], 422);
+            }
+
+            $id = DB::table('paiements')->insertGetId([
+                'inscription_id'        => $inscription->id,
+                'frais_id'              => $article->id,
+                'tranche_id'            => null,
+                'montant'               => $reste,
+                'mode'                  => 'momo',
+                'operateur'             => $donnees['operateur'],
+                'numero_momo'           => $donnees['numero_momo'],
+                'reference_transaction' => 'MOMO-' . strtoupper(Str::random(10)),
+                'statut'                => 'en_attente',
+                'created_at'            => now(),
+                'updated_at'            => now(),
+            ]);
+
+            return response()->json(DB::table('paiements')->find($id), 201);
+        }
         $tranche = DB::table('tranches')
             ->join('frais', 'tranches.frais_id', '=', 'frais.id')
             ->where('tranches.id', $donnees['tranche_id'])
