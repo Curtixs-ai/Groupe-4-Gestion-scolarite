@@ -18,6 +18,10 @@ Ce document explique ce que la partie 7 fournit aux autres parties, et ce dont e
 | `backend/app/Http/Controllers/Api/RappelController.php` | API des règles de rappel du comptable (`/api/rappels`) |
 | `backend/tests/Feature/RappelApiTest.php` | Tests de l'API du comptable |
 | `frontend/src/pages/ComptableRappels.jsx` | Page « Gestion des rappels » du comptable |
+| `backend/database/seeders/RappelSeeder.php` | Trois règles de rappel par défaut (`php artisan db:seed --class=RappelSeeder`) |
+| `backend/database/seeders/RappelDemoSeeder.php` | Prépare la démo : les règles + une tranche qui expire dans 7 jours (voir `docs/demo-partie-7.md`) |
+
+**@Curtis** : si tu veux que les règles par défaut soient créées à chaque `migrate:fresh --seed`, ajoute `RappelSeeder::class` dans `DatabaseSeeder` (je n'y ai pas touché pour ne pas créer de conflit avec tes changements).
 
 **Page du comptable** : elle appelle la vraie API, qui vérifie le rôle `comptable` comme les parties 4 et 6. Tant que la connexion du personnel est simulée dans le front (jeton `simulation-personnel`), la page affiche « le serveur ne reconnaît pas votre session ». Elle marchera dès que la connexion du personnel renverra un vrai jeton Sanctum.
 
