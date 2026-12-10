@@ -6,7 +6,10 @@ use App\Http\Controllers\RemboursementController;
 use App\Http\Controllers\SoldeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\PersonnelAuthController;
 
+
+Route::post('/login-personnel', [PersonnelAuthController::class, 'login']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/remboursements', [RemboursementController::class, 'index']);
     Route::post('/remboursements', [RemboursementController::class, 'store']);
