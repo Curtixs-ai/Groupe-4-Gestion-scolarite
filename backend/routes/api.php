@@ -7,6 +7,7 @@ use App\Http\Controllers\SoldeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PersonnelController;
+use App\Http\Controllers\StatistiquesAdminController;
 
 Route::post('/personnel/login', [PersonnelController::class, 'login']);
 Route::middleware('auth:sanctum')->group(function () {
@@ -21,6 +22,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/paiements/{id}/confirmer', [PaiementController::class, 'confirmer'])->whereNumber('id');
     Route::post('/personnel/logout', [PersonnelController::class, 'logout']);
     Route::get('/frais/articles/suivi', [FraisController::class, 'suiviArticles']);
+    Route::get('/statistiques', [StatistiquesAdminController::class, 'index']);
 
     // Partie 3 : frais
     Route::get('/frais', [FraisController::class, 'index']);

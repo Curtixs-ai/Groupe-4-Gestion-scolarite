@@ -1,19 +1,24 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LayoutDashboard, Wallet } from 'lucide-react'
 import Banniere from '../components/Banniere'
-import { enfants, transactions, demandes, montant } from '../data/exemples'
-import { lireTarifs } from '../data/tarifs'
+import { montant } from '../data/exemples'
+import { lireStatistiquesApi } from '../services/StatistiquesService'
 
 export default function AdminDashboard() {
-  const attendu = enfants.reduce((s, e) => s + e.paye + e.reste, 0)
-  const encaisse = enfants.reduce((s, e) => s + e.paye, 0)
-  const taux = attendu > 0 ? Math.round((encaisse / attendu) * 100) : 0
+  const [donnees, setDonnees] = useState({ cycles: [], classes: [], paiements: [] })
 
-  const paiementsEnAttente = transactions.filter((t) => t.statut === 'en_attente').length
-  const demandesEnAttente = demandes.filter((d) => d.statut === 'en_attente').length
+  useEffect(() => {
+    lireStatistiquesApi().then(setDonnees).catch(() => {})
+  }, [])
 
-  const tarifs = lireTarifs()
-  const classesFixees = tarifs.filter((t) => Number(t.scolarite) > 0).length
+  const { classes, paiements } = donnees
+  const eleves = classes.reduce((s, c) => s + c.effectif, 0)
+  const total = paiements.reduce((s, p) => s + p.montant, 0)
+  const encaisse = paiements.filter((p) => p.statut === 'valide').reduce((s, p) => s + p.montant, 0)
+  const taux = total > 0 ? Math.round((encaisse / total) * 100) : 0
+  const enAttente = paiements.filter((p) => p.statut === 'en_attente').length
+  const echoues = paiements.filter((p) => p.statut === 'echoue').length
 
   return (
     <div>
@@ -24,20 +29,11 @@ export default function AdminDashboard() {
       />
 
       <div className="hist-stats">
-        <div className="hist-stat"><span>Élèves inscrits</span><strong>{enfants.length}</strong></div>
+        <div className="hist-stat"><span>Élèves inscrits</span><strong>{eleves}</strong></div>
         <div className="hist-stat"><span>Total encaissé</span><strong>{montant(encaisse)}</strong></div>
-        <div className="hist-stat"><span>Taux de recouvrement</span><strong>{taux} %</strong></div>
-        <div className="hist-stat">
-          <span>Cycles avec frais fixés</span>
-          <strong>{classesFixees} / {tarifs.length}</strong>
-        </div>
+        <div className="hist-stat"><span>Taux de réussite des paiements</span><strong>{taux} %</strong></div>
+        <div className="hist-stat"><span>Classes</span><strong>{classes.length}</strong></div>
       </div>
-
-      {classesFixees === 0 && (
-        <p className="message-erreur">
-          Aucun tarif n'est fixé. Les parents ne peuvent pas encore payer.
-        </p>
-      )}
 
       <div className="cpt-deux">
         <div className="carte">
@@ -45,20 +41,20 @@ export default function AdminDashboard() {
           <div className="liste-lignes">
             <div className="ligne">
               <span>Paiements en attente</span>
-              <strong>{paiementsEnAttente}</strong>
+              <strong>{enAttente}</strong>
             </div>
             <div className="ligne">
-              <span>Remboursements à traiter</span>
-              <strong>{demandesEnAttente}</strong>
+              <span>Paiements échoués</span>
+              <strong>{echoues}</strong>
             </div>
           </div>
-          <p className="texte-doux">Ces demandes sont traitées par le comptable.</p>
+          <p className="texte-doux">Ces paiements sont suivis par le comptable.</p>
         </div>
 
         <div className="carte">
           <h2 className="section-titre">Raccourcis</h2>
           <Link to="/admin/frais" className="btn btn-principal">
-            <Wallet size={16} /> Fixer les frais scolaires
+            <Wallet size={16} /> Fixer les frais
           </Link>
         </div>
       </div>
