@@ -1,3 +1,4 @@
+import DashboardComptable from '../pages/comptable/DashboardComptable'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import ParentLayout from '../layouts/ParentLayout'
 import ComptableLayout from '../layouts/ComptableLayout'
@@ -38,6 +39,7 @@ export default function AppRoutes() {
       <Route path="/connexion-personnel" element={<ConnexionPersonnel />} />
 
       <Route path="/parent" element={<ProtectedRoute role="parent"><ParentLayout /></ProtectedRoute>}>
+        <Route path="/comptable" element={<ProtectedRoute role="comptable"><DashboardComptable /></ProtectedRoute>} />
         <Route index element={<ParentDashboard />} />
         <Route path="enfants" element={<MesEnfants />} />
         <Route path="enfants/ajouter" element={<AjouterEnfant />} />
