@@ -42,3 +42,8 @@ Route::get('/inscriptions/{inscription}/solde', [SoldeController::class, 'show']
 
 require __DIR__.'/partie2.php';
 require __DIR__.'/partie7.php';
+
+Route::get('/frais/articles', [FraisController::class, 'articles']);
+Route::post('/frais/articles', [FraisController::class, 'ajouterArticle']);
+Route::put('/frais/articles/{id}', [FraisController::class, 'modifierArticle']);
+Route::delete('/frais/articles/{id}', [FraisController::class, 'supprimerArticle']);

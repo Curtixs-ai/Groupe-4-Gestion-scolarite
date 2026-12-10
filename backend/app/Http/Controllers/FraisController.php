@@ -91,4 +91,76 @@ class FraisController extends Controller
 
         return response()->json(['message' => 'Tarifs enregistrés']);
     }
+
+public function articles()
+{
+    $annee = AnneeScolaire::where('est_courante', true)->firstOrFail();
+
+    return Frais::where('type', 'general')
+        ->where('annee_scolaire_id', $annee->id)
+        ->select('id', 'libelle', 'montant', 'cycle_id')
+        ->orderBy('libelle')
+        ->get();
+}
+
+
+public function ajouterArticle(Request $request)
+{
+    $data = $request->validate([
+        'libelle' => 'required|string|max:255',
+        'montant' => 'required|integer|min:0',
+    ]);
+
+    $annee = AnneeScolaire::where('est_courante', true)->firstOrFail();
+
+    $cycles = Cycle::all();
+
+    $articles = $cycles->map(function ($cycle) use ($data, $annee) {
+        return Frais::create([
+            'annee_scolaire_id' => $annee->id,
+            'cycle_id' => $cycle->id,
+            'type' => 'general',
+            'libelle' => $data['libelle'],
+            'statut_eleve' => 'tous',
+            'montant' => $data['montant'],
+        ]);
+    });
+
+    return response()->json($articles, 201);
+}
+
+public function modifierArticle(Request $request, $id)
+{
+    $data = $request->validate([
+        'libelle' => 'required|string|max:255',
+        'montant' => 'required|integer|min:0',
+    ]);
+
+    $article = Frais::where('type', 'general')->findOrFail($id);
+
+    $article->update($data);
+
+    return response()->json($article);
+}
+
+public function supprimerArticle($id)
+{
+    $article = Frais::where('type', 'general')->findOrFail($id);
+
+    $paiementExiste = DB::table('paiements')
+        ->where('frais_id', $article->id)
+        ->exists();
+
+    if ($paiementExiste) {
+        return response()->json([
+            'message' => 'Impossible de supprimer cet article : des paiements y sont déjà associés.'
+        ], 422);
+    }
+
+    $article->delete();
+
+    return response()->json([
+        'message' => 'Article supprimé avec succès.'
+    ]);
+}
 }
