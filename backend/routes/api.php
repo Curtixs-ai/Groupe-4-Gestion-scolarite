@@ -42,3 +42,5 @@ Route::get('/inscriptions/{inscription}/solde', [SoldeController::class, 'show']
 
 require __DIR__.'/partie2.php';
 require __DIR__.'/partie7.php';
+
+require __DIR__.'/partie_comptable.php';
