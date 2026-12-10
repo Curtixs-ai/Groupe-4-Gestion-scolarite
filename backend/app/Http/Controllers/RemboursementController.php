@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Paiement;
 use Illuminate\Support\Facades\DB;
 use App\Models\Remboursement;
+use App\Services\NotificationService;
 
 class RemboursementController extends Controller
 {
@@ -99,12 +100,7 @@ class RemboursementController extends Controller
     $remboursement->traite_par = $utilisateur->id;
     $remboursement->date_traitement = now();
     $remboursement->save();
-    $this->notifierTuteur(
-    $remboursement,
-    'remboursement_valide',
-    'Remboursement validé',
-    'Votre demande de remboursement a été acceptée.'
-    );
+    app(NotificationService::class)->remboursementTraite($remboursement);
 
     return response()->json([
         'message' => 'La demande de remboursement a été validée.',
@@ -139,12 +135,7 @@ class RemboursementController extends Controller
     $remboursement->traite_par = $utilisateur->id;
     $remboursement->date_traitement = now();
     $remboursement->save();
-    $this->notifierTuteur(
-    $remboursement,
-    'remboursement_refuse',
-    'Remboursement refusé',
-    'Votre demande de remboursement a été refusée.'
-    );
+    app(NotificationService::class)->remboursementTraite($remboursement);
 
     return response()->json([
         'message' => 'La demande de remboursement a été refusée.',
@@ -191,35 +182,4 @@ class RemboursementController extends Controller
         'message' => 'Vous n’êtes pas autorisé à consulter ces demandes.',
     ], 403);
     }
-
-    private function notifierTuteur(
-    Remboursement $remboursement,
-    string $type,
-    string $titre,
-    string $message
-    ): void {
-    $tuteurId = DB::table('paiements')
-        ->join('inscriptions', 'paiements.inscription_id', '=', 'inscriptions.id')
-        ->join('enfants', 'inscriptions.enfant_id', '=', 'enfants.id')
-        ->where('paiements.id', $remboursement->paiement_id)
-        ->value('enfants.tuteur_id');
-
-    if (! $tuteurId) {
-        return;
-    }
-
-    DB::table('notifications_parents')->insert([
-        'tuteur_id' => $tuteurId,
-        'type' => $type,
-        'titre' => $titre,
-        'message' => $message,
-        'paiement_id' => $remboursement->paiement_id,
-        'remboursement_id' => $remboursement->id,
-        'canal' => 'application',
-        'statut_envoi' => 'envoye',
-        'envoye_le' => now(),
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
-}
 }
