@@ -277,6 +277,18 @@ a {
 .cloche-pastille { position: absolute; top: -6px; right: -8px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #fff; }
 .notif-icone-alerte { color: #b91c1c; }
 .notif-erreur { background: #fee2e2; color: #b91c1c; padding: 10px 14px; border-radius: 10px; margin: 0 0 12px; font-size: 14px; }
+/* Partie 7 : page Gestion des rappels (comptable) */
+.champ textarea { padding: 11px 12px; border: 1px solid var(--bordure); border-radius: 10px; font: inherit; font-size: 14px; font-weight: 400; color: var(--texte); resize: vertical; }
+.champ textarea:focus { outline: 2px solid var(--bleu-clair); border-color: var(--bleu); }
+.rap-quand { display: flex; gap: 8px; }
+.rap-quand input { width: 80px; }
+.rap-quand select { flex: 1; }
+.rap-aide { font-size: 12px; font-weight: 400; color: var(--texte-doux); }
+.rap-aide code { background: var(--bleu-clair); color: var(--bleu-fonce); padding: 1px 6px; border-radius: 6px; margin-left: 4px; }
+.rap-actions { display: flex; gap: 6px; }
+.rap-supprimer { color: #b91c1c; border-color: #b91c1c; }
+.rap-supprimer:hover { background: #fee2e2; }
+.hist-statut-inactif { background: #f1f5f9; color: #64748b; }
 /* ===== Connexion / Inscription ===== */
 .auth-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(135deg, var(--bleu-fonce), var(--bleu)); }
 .auth-carte { width: 100%; max-width: 420px; background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); }

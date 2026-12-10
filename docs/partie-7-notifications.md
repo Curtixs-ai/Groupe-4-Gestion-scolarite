@@ -11,7 +11,19 @@ Ce document explique ce que la partie 7 fournit aux autres parties, et ce dont e
 | `backend/app/Services/NotificationService.php` | Le service à appeler pour notifier un parent |
 | `backend/app/Http/Controllers/Api/NotificationController.php` | API de la page « Mes notifications » du parent |
 | `backend/routes/partie7.php` | Les routes `/api/notifications…` (voir ci-dessous) |
-| `backend/tests/Feature/NotificationApiTest.php` | Tests de l'API (ignorés tant que Tuteur et Sanctum manquent) |
+| `backend/tests/Feature/NotificationApiTest.php` | Tests de l'API |
+| `backend/app/Services/RappelService.php` | Trouve les tranches à échéance et les élèves qui doivent encore payer |
+| `backend/app/Console/Commands/EnvoyerRappels.php` | La commande `rappels:envoyer`, planifiée chaque matin dans `routes/console.php` |
+| `backend/tests/Feature/RappelsEnvoyerTest.php` | Tests des rappels automatiques |
+| `backend/app/Http/Controllers/Api/RappelController.php` | API des règles de rappel du comptable (`/api/rappels`) |
+| `backend/tests/Feature/RappelApiTest.php` | Tests de l'API du comptable |
+| `frontend/src/pages/ComptableRappels.jsx` | Page « Gestion des rappels » du comptable |
+| `backend/database/seeders/RappelSeeder.php` | Trois règles de rappel par défaut (`php artisan db:seed --class=RappelSeeder`) |
+| `backend/database/seeders/RappelDemoSeeder.php` | Prépare la démo : les règles + une tranche qui expire dans 7 jours (voir `docs/demo-partie-7.md`) |
+
+**@Curtis** : si tu veux que les règles par défaut soient créées à chaque `migrate:fresh --seed`, ajoute `RappelSeeder::class` dans `DatabaseSeeder` (je n'y ai pas touché pour ne pas créer de conflit avec tes changements).
+
+**Page du comptable** : elle appelle la vraie API, qui vérifie le rôle `comptable` comme les parties 4 et 6. Tant que la connexion du personnel est simulée dans le front (jeton `simulation-personnel`), la page affiche « le serveur ne reconnaît pas votre session ». Elle marchera dès que la connexion du personnel renverra un vrai jeton Sanctum.
 
 ## Routes du parent
 
@@ -52,6 +64,22 @@ Le service retrouve tout seul le parent (`… → inscription → enfant → tut
 Pour `remboursementTraite`, enregistrez d'abord le statut (`valide` ou `refuse`) et, si c'est un refus, `motif_refus` : le service choisit le bon message selon le statut. Il refuse un remboursement qui n'est pas encore traité (`en_attente`).
 
 Les rappels (`rappel(...)`) sont envoyés par la partie 7 elle-même, avec une commande quotidienne : rien à faire de votre côté.
+
+### Rappels automatiques de paiement
+
+Chaque matin à 8 h, la commande `rappels:envoyer` applique les règles de rappel actives :
+
+1. pour une règle « 7 jours avant » (`jours_decalage = -7`), elle cherche les tranches dont la date limite tombe dans 7 jours ;
+2. elle retrouve les élèves concernés par ces frais (même année, même cycle, bon statut nouveau/ancien, comme `SoldeService`) ; seuls les frais d'inscription et de scolarité comptent ;
+3. si l'élève doit encore de l'argent sur la tranche (montant − paiements `valide`), le parent reçoit le rappel avec le reste à payer.
+
+Un même rappel n'est jamais envoyé deux fois pour une tranche et un élève : on peut relancer la commande sans risque.
+
+```bash
+php artisan rappels:envoyer                    # rappels d'aujourd'hui
+php artisan rappels:envoyer --date=2026-12-24  # tester un autre jour, ou rattraper un jour manqué
+php artisan schedule:work                      # en local : fait tourner la planification de 8 h
+```
 
 ### Exemple de message produit
 
