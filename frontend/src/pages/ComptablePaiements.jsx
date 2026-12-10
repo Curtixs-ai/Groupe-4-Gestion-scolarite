@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CreditCard } from 'lucide-react'
 import Banniere from '../components/Banniere'
+import SuiviFraisGeneraux from './SuiviFraisGeneraux'
 import { enfants, transactions, montant } from '../data/exemples'
 
 const LIBELLES = { valide: 'Réussi', en_attente: 'En attente', echoue: 'Échoué' }
@@ -10,6 +11,7 @@ export default function ComptablePaiements() {
   const [statut, setStatut] = useState('tous')
   const [recherche, setRecherche] = useState('')
   const [message, setMessage] = useState('')
+  const [onglet, setOnglet] = useState('paiements')
 
   const nomEnfant = (id) => {
     const e = enfants.find((x) => x.id === id)
@@ -44,6 +46,19 @@ export default function ComptablePaiements() {
         icone={<CreditCard size={28} />}
       />
 
+      <div className="actions-ligne" style={{ marginBottom: 16 }}>
+        <button className={'btn ' + (onglet === 'paiements' ? 'btn-principal' : 'btn-secondaire')} onClick={() => setOnglet('paiements')}>
+          Paiements
+        </button>
+        <button className={'btn ' + (onglet === 'frais' ? 'btn-principal' : 'btn-secondaire')} onClick={() => setOnglet('frais')}>
+          Frais généraux
+        </button>
+      </div>
+
+      {onglet === 'frais' ? (
+        <SuiviFraisGeneraux />
+      ) : (
+      <>
       <div className="hist-stats">
         <div className="hist-stat"><span>Total encaissé</span><strong>{montant(totalReussi)}</strong></div>
         <div className="hist-stat"><span>Réussis</span><strong>{compter('valide')}</strong></div>
@@ -114,6 +129,8 @@ export default function ComptablePaiements() {
           </div>
         )}
       </div>
+      </>
+      )}
     </div>
   )
 }

@@ -20,6 +20,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/paiements/{id}', [PaiementController::class, 'show'])->whereNumber('id');
     Route::post('/paiements/{id}/confirmer', [PaiementController::class, 'confirmer'])->whereNumber('id');
     Route::post('/personnel/logout', [PersonnelController::class, 'logout']);
+    Route::get('/frais/articles/suivi', [FraisController::class, 'suiviArticles']);
 
     // Partie 3 : frais
     Route::get('/frais', [FraisController::class, 'index']);

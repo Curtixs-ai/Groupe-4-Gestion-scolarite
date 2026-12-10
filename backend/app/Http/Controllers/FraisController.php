@@ -159,4 +159,52 @@ public function destroyArticle(Frais $frais)
 
     return response()->json(['message' => 'Article supprimé']);
 }
+public function suiviArticles()
+{
+    $annee = AnneeScolaire::where('est_courante', true)->first();
+    if (!$annee) return response()->json([]);
+
+    $lignes = Frais::where('type', 'general')
+        ->where('annee_scolaire_id', $annee->id)->get();
+    $classes = \DB::table('classes')->get()->keyBy('id');
+    $enfants = \DB::table('enfants')->get()->keyBy('id');
+    $inscriptions = \DB::table('inscriptions')
+        ->where('annee_scolaire_id', $annee->id)->get();
+
+    $payes = [];
+    $rows = \DB::table('paiements')
+        ->where('statut', 'valide')->whereNotNull('frais_id')
+        ->select('inscription_id', 'frais_id', \DB::raw('SUM(montant) as total'))
+        ->groupBy('inscription_id', 'frais_id')->get();
+    foreach ($rows as $r) {
+        $payes[$r->inscription_id . '-' . $r->frais_id] = (int) $r->total;
+    }
+
+    $resultat = [];
+    foreach ($lignes as $l) {
+        if (!isset($resultat[$l->libelle])) {
+            $resultat[$l->libelle] = [
+                'libelle' => $l->libelle, 'prix' => $l->montant,
+                'nb_payes' => 0, 'nb_impayes' => 0, 'encaisse' => 0, 'eleves' => [],
+            ];
+        }
+        foreach ($inscriptions as $i) {
+            $classe = $classes[$i->classe_id] ?? null;
+            if (!$classe || $classe->cycle_id != $l->cycle_id) continue;
+            $enfant = $enfants[$i->enfant_id] ?? null;
+            $paye = $payes[$i->id . '-' . $l->id] ?? 0;
+            $ok = $paye >= $l->montant;
+            $resultat[$l->libelle]['eleves'][] = [
+                'inscription_id' => $i->id, 'frais_id' => $l->id,
+                'nom' => $enfant ? trim(($enfant->prenom ?? '') . ' ' . ($enfant->nom ?? '')) : '',
+                'classe' => $classe->nom ?? $classe->libelle ?? '',
+                'paye' => $paye, 'reste' => max(0, $l->montant - $paye),
+                'statut' => $ok ? 'paye' : 'impaye',
+            ];
+            $resultat[$l->libelle][$ok ? 'nb_payes' : 'nb_impayes']++;
+            $resultat[$l->libelle]['encaisse'] += $paye;
+        }
+    }
+    return response()->json(array_values($resultat));
+}
 }
