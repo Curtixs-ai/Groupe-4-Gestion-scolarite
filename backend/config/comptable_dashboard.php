@@ -47,13 +47,13 @@ return [
     'enfants' => ['table' => 'enfants', 'nom' => 'nom', 'prenom' => 'prenom'],
 
     // 'cle' : colonne de la classe qui désigne à quels frais elle est soumise
-    'classes' => ['table' => 'classes', 'nom' => 'nom', 'cle' => 'cycle_id'],
+    'classes' => ['table' => 'classes', 'nom' => 'libelle', 'cle' => 'cycle_id'],
 
     // 'cle' : colonne de frais qui pointe vers cette valeur (cycle_id si les frais
     // sont par cycle ; mettre 'classe_id' ici ET 'id' dans classes.cle s'ils sont par classe)
     'frais' => ['table' => 'frais', 'libelle' => 'libelle', 'annee_id' => 'annee_scolaire_id', 'cle' => 'cycle_id'],
 
-    'tranches' => ['table' => 'tranches', 'frais_id' => 'frais_id', 'montant' => 'montant', 'echeance' => 'date_echeance'],
+    'tranches' => ['table' => 'tranches', 'frais_id' => 'frais_id', 'montant' => 'montant', 'echeance' => 'date_limite'],
 
     'annees' => ['table' => 'annees_scolaires', 'courante' => 'est_courante'],
 ];

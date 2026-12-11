@@ -1,31 +1,53 @@
+import { useEffect, useState } from 'react'
 import { LayoutDashboard } from 'lucide-react'
 import Banniere from '../components/Banniere'
-import { enfants, transactions, demandes, montant } from '../data/exemples'
-import { lireTarifs } from '../data/tarifs'
+import api from '../services/api'
 
-const LIBELLES = { valide: 'Réussi', en_attente: 'En attente', echoue: 'Échoué' }
+const fcfa = (n) => `${new Intl.NumberFormat('fr-FR').format(Math.round(n ?? 0))} FCFA`
+
+// Liste de barres horizontales (même style que les barres du projet)
+function Barres({ titre, lignes, cle }) {
+  const max = Math.max(1, ...lignes.map((l) => l.total))
+  return (
+    <div className="carte">
+      <h2 className="section-titre">{titre}</h2>
+      {lignes.length === 0 && <p className="texte-doux">Aucune donnée.</p>}
+      {lignes.map((l) => (
+        <div key={l[cle]} style={{ marginBottom: 10 }}>
+          <div className="ligne" style={{ padding: 0, border: 'none' }}>
+            <span>{l[cle]}</span>
+            <strong>{fcfa(l.total)}</strong>
+          </div>
+          <div className="cpt-barre" style={{ height: 8, margin: '4px 0 0' }}>
+            <div className="cpt-barre-remplie" style={{ width: `${(l.total / max) * 100}%`, background: 'var(--bleu)' }} />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
 
 export default function ComptableDashboard() {
-  // Chiffres calculés à partir des élèves
-  const attendu = enfants.reduce((somme, e) => somme + e.paye + e.reste, 0)
-  const encaisse = enfants.reduce((somme, e) => somme + e.paye, 0)
-  const reste = enfants.reduce((somme, e) => somme + e.reste, 0)
-  const taux = attendu > 0 ? Math.round((encaisse / attendu) * 100) : 0
+  const [filtres, setFiltres] = useState({ debut: '', fin: '', granularite: 'month', classe_id: '' })
+  const [data, setData] = useState(null)
+  const [erreur, setErreur] = useState('')
+  const [chargement, setChargement] = useState(false)
 
-  const paiementsEnAttente = transactions.filter((t) => t.statut === 'en_attente').length
-  const demandesEnAttente = demandes.filter((d) => d.statut === 'en_attente').length
+  useEffect(() => {
+    const params = Object.fromEntries(Object.entries(filtres).filter(([, v]) => v !== ''))
+    setChargement(true)
+    setErreur('')
+    api
+      .get('/comptable/dashboard', { params })
+      .then((res) => setData(res.data))
+      .catch((e) =>
+        setErreur(e.response?.status === 403 ? 'Accès réservé au comptable.' : 'Impossible de charger le tableau de bord.')
+      )
+      .finally(() => setChargement(false))
+  }, [filtres])
 
-  // Tarifs fixés par l'administrateur
-  const tarifs = lireTarifs()
-  const classesAvecTarif = tarifs.filter((t) => Number(t.scolarite) > 0).length
-
-  const nomEnfant = (id) => {
-    const e = enfants.find((x) => x.id === id)
-    return e ? e.prenom + ' ' + e.nom : ''
-  }
-
-  // Élèves qui doivent encore de l'argent, du plus grand reste au plus petit
-  const enRetard = enfants.filter((e) => e.reste > 0).sort((a, b) => b.reste - a.reste)
+  const set = (k) => (e) => setFiltres((f) => ({ ...f, [k]: e.target.value }))
+  const s = data?.synthese
 
   return (
     <div>
@@ -35,84 +57,90 @@ export default function ComptableDashboard() {
         icone={<LayoutDashboard size={28} />}
       />
 
-      <div className="hist-stats">
-        <div className="hist-stat"><span>Total attendu</span><strong>{montant(attendu)}</strong></div>
-        <div className="hist-stat"><span>Total encaissé</span><strong>{montant(encaisse)}</strong></div>
-        <div className="hist-stat"><span>Reste à recevoir</span><strong>{montant(reste)}</strong></div>
-        <div className="hist-stat"><span>Taux de recouvrement</span><strong>{taux} %</strong></div>
+      <div className="carte hist-filtres">
+        <label className="champ">Du
+          <input type="date" value={filtres.debut} onChange={set('debut')} />
+        </label>
+        <label className="champ">Au
+          <input type="date" value={filtres.fin} onChange={set('fin')} />
+        </label>
+        <label className="champ">Période
+          <select value={filtres.granularite} onChange={set('granularite')}>
+            <option value="day">Jour</option>
+            <option value="week">Semaine</option>
+            <option value="month">Mois</option>
+            <option value="year">Année</option>
+          </select>
+        </label>
+        <label className="champ">Classe
+          <select value={filtres.classe_id} onChange={set('classe_id')}>
+            <option value="">Toutes</option>
+            {(data?.classes ?? []).map((c) => (
+              <option key={c.id} value={c.id}>{c.nom}</option>
+            ))}
+          </select>
+        </label>
+        {chargement && <span className="texte-doux">Chargement…</span>}
       </div>
 
-      <div className="carte">
-        <h2 className="section-titre">Progression des encaissements</h2>
-        <div className="cpt-barre">
-          <div className="cpt-barre-remplie" style={{ width: taux + '%' }} />
-        </div>
-        <p className="texte-doux">{montant(encaisse)} encaissés sur {montant(attendu)} attendus.</p>
-      </div>
+      {erreur && <p className="message-erreur">{erreur}</p>}
 
-      <div className="hist-stats">
-        <div className="hist-stat"><span>Paiements en attente</span><strong>{paiementsEnAttente}</strong></div>
-        <div className="hist-stat"><span>Remboursements à traiter</span><strong>{demandesEnAttente}</strong></div>
-        <div className="hist-stat">
-          <span>Cycles avec tarifs fixés</span>
-          <strong>{classesAvecTarif} / {tarifs.length}</strong>
-        </div>
-      </div>
-
-      {classesAvecTarif === 0 && (
-        <p className="message-erreur">
-          L'administrateur n'a pas encore fixé les frais. Ils ne peuvent pas être appliqués.
-        </p>
-      )}
-
-      <div className="cpt-deux">
-        <div className="carte">
-          <h2 className="section-titre">Derniers paiements</h2>
-          <div className="hist-tableau-conteneur">
-            <table className="hist-table">
-              <thead>
-                <tr><th>Référence</th><th>Élève</th><th>Montant</th><th>Statut</th></tr>
-              </thead>
-              <tbody>
-                {transactions.map((t) => (
-                  <tr key={t.id}>
-                    <td>{t.reference}</td>
-                    <td>{nomEnfant(t.enfant_id)}</td>
-                    <td>{montant(t.montant)}</td>
-                    <td>
-                      <span className={'hist-statut hist-statut-' + t.statut}>{LIBELLES[t.statut]}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {s && (
+        <>
+          <div className="hist-stats">
+            <div className="hist-stat"><span>Total encaissé</span><strong className="montant-vert">{fcfa(s.total_encaisse)}</strong></div>
+            <div className="hist-stat"><span>Total remboursé</span><strong>{fcfa(s.total_rembourse)}</strong></div>
+            <div className="hist-stat"><span>Encaissé net</span><strong>{fcfa(s.encaisse_net)}</strong></div>
+            <div className="hist-stat">
+              <span>Taux de recouvrement</span>
+              <strong>{s.taux_recouvrement_pct == null ? '—' : `${s.taux_recouvrement_pct} %`}</strong>
+            </div>
+            <div className="hist-stat"><span>Élèves à jour</span><strong className="montant-vert">{s.eleves_a_jour}</strong></div>
+            <div className="hist-stat"><span>Élèves en retard</span><strong className="montant-rouge">{s.eleves_en_retard}</strong></div>
           </div>
-        </div>
 
-        <div className="carte">
-          <h2 className="section-titre">Élèves avec un reste à payer</h2>
-          {enRetard.length === 0 ? (
-            <p className="texte-doux">Tous les élèves sont à jour.</p>
-          ) : (
+          {s.taux_recouvrement_pct != null && (
+            <div className="carte" style={{ marginBottom: 20 }}>
+              <h2 className="section-titre">Progression des encaissements</h2>
+              <div className="cpt-barre">
+                <div className="cpt-barre-remplie" style={{ width: `${Math.min(100, s.taux_recouvrement_pct)}%` }} />
+              </div>
+              <p className="texte-doux">{s.taux_recouvrement_pct} % des montants échus sont encaissés.</p>
+            </div>
+          )}
+
+          <div className="grille-deux">
+            <Barres titre="Encaissé par période" lignes={data.encaisse_par_periode} cle="periode" />
+            <Barres titre="Encaissé par classe" lignes={data.encaisse_par_classe} cle="classe" />
+            <Barres titre="Encaissé par type de frais" lignes={data.encaisse_par_type_frais} cle="type_frais" />
+          </div>
+
+          <div className="carte">
+            <h2 className="section-titre">Élèves en retard de paiement</h2>
             <div className="hist-tableau-conteneur">
               <table className="hist-table">
                 <thead>
-                  <tr><th>Élève</th><th>Classe</th><th>Reste</th></tr>
+                  <tr><th>Élève</th><th>Classe</th><th>Dû échu</th><th>Payé (net)</th><th>Reste à payer</th></tr>
                 </thead>
                 <tbody>
-                  {enRetard.map((e) => (
-                    <tr key={e.id}>
-                      <td>{e.prenom} {e.nom}</td>
+                  {data.eleves_en_retard.map((e) => (
+                    <tr key={e.inscription_id}>
+                      <td>{e.nom} {e.prenom}</td>
                       <td>{e.classe}</td>
-                      <td>{montant(e.reste)}</td>
+                      <td>{fcfa(e.du_echu)}</td>
+                      <td>{fcfa(e.net_paye)}</td>
+                      <td className="montant-rouge"><strong>{fcfa(e.reste_a_payer)}</strong></td>
                     </tr>
                   ))}
+                  {data.eleves_en_retard.length === 0 && (
+                    <tr><td colSpan={5} className="texte-doux">Aucun retard.</td></tr>
+                  )}
                 </tbody>
               </table>
             </div>
-          )}
-        </div>
-      </div>
+          </div>
+        </>
+      )}
     </div>
   )
 }

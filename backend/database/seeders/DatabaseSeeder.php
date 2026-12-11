@@ -14,7 +14,9 @@ class DatabaseSeeder extends Seeder
         $this->call([
             CycleSeeder::class,
             AdminSeeder::class,
+            PersonnelSeeder::class,
             AnneeScolaireSeeder::class,
+            RappelSeeder::class,
         ]);
     }
 }
