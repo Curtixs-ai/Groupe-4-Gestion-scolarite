@@ -4,8 +4,8 @@ Interface web en **React** avec **Vite**. Elle communique avec l'API Laravel du 
 
 ## Prérequis
 
-- Node.js 18 ou plus
-- Le backend lancé sur `http://localhost:8000`
+- Node.js 20.19 ou plus
+- Le backend lancé sur `http://localhost:8000` (voir `../backend/README.md`)
 
 ## Installation et lancement
 
@@ -16,7 +16,9 @@ npm install
 npm run dev
 ```
 
-L'application s'ouvre sur l'adresse affichée dans le terminal (en général `http://localhost:5173`).
+L'application s'ouvre sur l'adresse affichée dans le terminal (`http://localhost:5173`, ou `5174` si le premier port est occupé).
+
+Sous Windows PowerShell, si `npm` est bloqué, utiliser `npm.cmd run dev`.
 
 ## Scripts
 
@@ -30,18 +32,36 @@ L'application s'ouvre sur l'adresse affichée dans le terminal (en général `ht
 
 ```
 src/
-  components/   composants réutilisables (ex. ChampCode)
+  components/   composants réutilisables (ex. Banniere, ChampCode)
   context/      AuthContext : session utilisateur
+  data/         exemples.js : données d'exemple et fonction montant()
   pages/        une page par écran (Inscription, Connexion, tableaux de bord…)
   services/     appels à l'API (api.js, parents.js…)
 ```
 
-L'adresse de l'API est définie dans `src/services/api.js`.
+## Connexion à l'API
+
+L'adresse de l'API est définie dans `src/services/api.js` (`http://localhost:8000/api` par défaut, ou la variable `VITE_API_URL` si elle existe dans un fichier `.env`).
+Le jeton de connexion est gardé dans `localStorage` et ajouté automatiquement à chaque appel.
 
 ## Connexion
 
 - **Parent** : s'inscrire avec nom, prénom, téléphone et mot de passe, puis se connecter avec téléphone + mot de passe.
-- **Personnel** : accès par `/connexion-personnel`. Ces comptes sont **simulés** côté frontend dans `AuthContext.jsx` (comptable, administrateur) en attendant la partie 1.
+- **Personnel** : accès par `/connexion-personnel`.
+  - Comptable : `comptable@edugestion.bj` / `comptable123`
+  - Administrateur : `admin@edugestion.bj` / `admin123`
+
+## Pages branchées sur l'API
+
+| Page | Appels |
+|---|---|
+| `PaiementMomo.jsx` | `GET /paiements/a-payer`, `POST /paiements`, `POST /paiements/{id}/confirmer` |
+| `HistoriqueTransactions.jsx` | `GET /paiements` |
+
+Le paiement est simulé : un numéro Mobile Money qui se termine par `0` fait échouer le paiement, tous les autres le valident.
+Chaque paiement crée une notification pour le parent.
+
+`data/exemples.js` ne sert plus que pour le formatage des montants (`montant()`) et pour les pages pas encore branchées. Ne pas y ajouter de nouvelles données de test pour une page qui existe déjà côté API.
 
 ## Documentation de l'API
 
