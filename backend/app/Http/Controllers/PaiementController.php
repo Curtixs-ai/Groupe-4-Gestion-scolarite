@@ -105,10 +105,14 @@ class PaiementController extends Controller
             return response()->json(['message' => 'Réservé aux parents.'], 403);
         }
 
+        // Seules les inscriptions de l'année scolaire courante sont à payer
+        $anneeCouranteId = DB::table('annees_scolaires')->where('est_courante', true)->value('id');
+
         $inscriptions = DB::table('inscriptions')
             ->join('enfants', 'inscriptions.enfant_id', '=', 'enfants.id')
             ->join('classes', 'inscriptions.classe_id', '=', 'classes.id')
             ->where('enfants.tuteur_id', $utilisateur->id)
+            ->where('inscriptions.annee_scolaire_id', $anneeCouranteId)
             ->select(
                 'inscriptions.id as inscription_id',
                 'inscriptions.annee_scolaire_id',
@@ -157,7 +161,8 @@ class PaiementController extends Controller
                     $a->paye = $paye;
                     $a->reste = max(0, $a->montant - $paye);
                     return $a;
-    });
+                });
+
             return [
                 'inscription_id' => $i->inscription_id,
                 'enfant_id' => $i->enfant_id,
