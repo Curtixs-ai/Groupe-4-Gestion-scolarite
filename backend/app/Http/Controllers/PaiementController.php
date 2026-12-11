@@ -98,152 +98,158 @@ class PaiementController extends Controller
 
     // GET /api/paiements/a-payer  -> enfants du parent, avec leurs tranches et le reste à payer
     // (suppose que la table classes a une colonne cycle_id ; à remplacer si Princilia fournit sa route)
-   public function aPayer(Request $request)
-{
-    $utilisateur = $request->user();
+    public function aPayer(Request $request)
+    {
+        $utilisateur = $request->user();
+        if ($utilisateur->getTable() !== 'tuteurs') {
+            return response()->json(['message' => 'Réservé aux parents.'], 403);
+        }
 
-    if ($utilisateur->getTable() !== 'tuteurs') {
-        return response()->json([
-            'message' => 'Réservé aux parents.'
-        ], 403);
-    }
-
-    $inscriptions = DB::table('inscriptions')
-        ->join('enfants', 'inscriptions.enfant_id', '=', 'enfants.id')
-        ->join('classes', 'inscriptions.classe_id', '=', 'classes.id')
-        ->where('enfants.tuteur_id', $utilisateur->id)
-        ->select(
-            'inscriptions.id as inscription_id',
-            'inscriptions.annee_scolaire_id',
-            'inscriptions.statut as statut_inscription',
-            'classes.cycle_id',
-            'enfants.id as enfant_id',
-            'enfants.nom',
-            'enfants.prenom'
-        )
-        ->get();
-
-    $resultat = $inscriptions->map(function ($i) {
-
-        // Récupérer les tranches de scolarité
-        $tranches = DB::table('tranches')
-            ->join('frais', 'tranches.frais_id', '=', 'frais.id')
-            ->where('frais.annee_scolaire_id', $i->annee_scolaire_id)
-            ->where('frais.cycle_id', $i->cycle_id)
-            ->whereIn('frais.statut_eleve', [
-                $i->statut_inscription,
-                'tous'
-            ])
-            ->orderBy('tranches.frais_id')
-            ->orderBy('tranches.numero')
+        $inscriptions = DB::table('inscriptions')
+            ->join('enfants', 'inscriptions.enfant_id', '=', 'enfants.id')
+            ->join('classes', 'inscriptions.classe_id', '=', 'classes.id')
+            ->where('enfants.tuteur_id', $utilisateur->id)
             ->select(
-                'tranches.id',
-                'tranches.numero',
-                'tranches.montant',
-                'tranches.date_limite',
-                'frais.libelle as frais'
+                'inscriptions.id as inscription_id',
+                'inscriptions.annee_scolaire_id',
+                'inscriptions.statut as statut_inscription',
+                'classes.cycle_id',
+                'enfants.id as enfant_id',
+                'enfants.nom',
+                'enfants.prenom'
             )
-            ->get()
-            ->map(function ($t) use ($i) {
-                $paye = (int) DB::table('paiements')
-                    ->where('inscription_id', $i->inscription_id)
-                    ->where('tranche_id', $t->id)
-                    ->where('statut', 'valide')
-                    ->sum('montant');
+            ->get();
 
-                $t->paye = $paye;
-                $t->reste = max(0, $t->montant - $paye);
-
-                return $t;
-            });
-
-        // Récupérer les articles de frais généraux
-        $articles = DB::table('frais')
-            ->where('annee_scolaire_id', $i->annee_scolaire_id)
-            ->where('cycle_id', $i->cycle_id)
-            ->where('type', 'general')
-            ->select('id', 'libelle', 'montant')
-            ->get()
-            ->map(function ($article) use ($i) {
-                $paye = (int) DB::table('paiements')
-                    ->where('inscription_id', $i->inscription_id)
-                    ->where('frais_id', $article->id)
-                    ->whereNull('tranche_id')
-                    ->where('statut', 'valide')
-                    ->sum('montant');
-
-                $article->paye = $paye;
-                $article->reste = max(0, $article->montant - $paye);
-
-                return $article;
-            });
-
-        return [
-            'inscription_id' => $i->inscription_id,
-            'enfant_id' => $i->enfant_id,
-            'nom' => $i->nom,
-            'prenom' => $i->prenom,
-            'reste_total' => $tranches->sum('reste') + $articles->sum('reste'),
-            'tranches' => $tranches,
-            'articles' => $articles,
-        ];
+        $resultat = $inscriptions->map(function ($i) {
+            $tranches = DB::table('tranches')
+                ->join('frais', 'tranches.frais_id', '=', 'frais.id')
+                ->where('frais.annee_scolaire_id', $i->annee_scolaire_id)
+                ->where('frais.cycle_id', $i->cycle_id)
+                ->whereIn('frais.statut_eleve', [$i->statut_inscription, 'tous'])
+                ->orderBy('tranches.frais_id')
+                ->orderBy('tranches.numero')
+                ->select('tranches.id', 'tranches.numero', 'tranches.montant', 'tranches.date_limite', 'frais.libelle as frais')
+                ->get()
+                ->map(function ($t) use ($i) {
+                    $paye = (int) DB::table('paiements')
+                        ->where('inscription_id', $i->inscription_id)
+                        ->where('tranche_id', $t->id)
+                        ->where('statut', 'valide')
+                        ->sum('montant');
+                    $t->paye = $paye;
+                    $t->reste = max(0, $t->montant - $paye);
+                    return $t;
+                });
+            $articles = DB::table('frais')
+                ->where('type', 'general')
+                ->where('annee_scolaire_id', $i->annee_scolaire_id)
+                ->where('cycle_id', $i->cycle_id)
+                ->orderBy('libelle')
+                ->select('id', 'libelle', 'montant')
+                ->get()
+                ->map(function ($a) use ($i) {
+                    $paye = (int) DB::table('paiements')
+                        ->where('inscription_id', $i->inscription_id)
+                        ->where('frais_id', $a->id)
+                        ->whereNull('tranche_id')
+                        ->where('statut', 'valide')
+                        ->sum('montant');
+                    $a->paye = $paye;
+                    $a->reste = max(0, $a->montant - $paye);
+                    return $a;
     });
+            return [
+                'inscription_id' => $i->inscription_id,
+                'enfant_id' => $i->enfant_id,
+                'nom' => $i->nom,
+                'prenom' => $i->prenom,
+                'reste_total' => $tranches->sum('reste'),
+                'tranches' => $tranches,
+                'articles' => $articles,
+            ];
+        });
 
-    return response()->json($resultat);
-}
+        return response()->json($resultat);
+    }
 
     // POST /api/paiements  -> le parent lance un paiement MoMo (statut en_attente)
-  public function store(Request $request)
-{
-    $utilisateur = $request->user();
+    public function store(Request $request)
+    {
+        $utilisateur = $request->user();
+        if ($utilisateur->getTable() !== 'tuteurs') {
+            return response()->json(['message' => 'Seul un parent peut effectuer un paiement.'], 403);
+        }
 
-    if ($utilisateur->getTable() !== 'tuteurs') {
-        return response()->json([
-            'message' => 'Seul un parent peut effectuer un paiement.'
-        ], 403);
-    }
+        $donnees = $request->validate([
+            'inscription_id' => 'required|integer|exists:inscriptions,id',
+            'tranche_id'     => 'nullable|integer|exists:tranches,id|required_without:frais_id',
+            'frais_id'       => 'nullable|integer|exists:frais,id|required_without:tranche_id',
+            'operateur'      => 'required|in:MTN,Moov Africa,Celtiis',
+            'numero_momo'    => 'required|string|min:8|max:20',
+        ]);
 
-    $donnees = $request->validate([
-        'inscription_id' => 'required|integer|exists:inscriptions,id',
-        'tranche_id' => 'required_without:frais_id|nullable|integer|exists:tranches,id',
-        'frais_id' => 'required_without:tranche_id|nullable|integer|exists:frais,id',
-        'operateur' => 'required|in:MTN,Moov Africa,Celtiis',
-        'numero_momo' => 'required|string|min:8|max:20',
-    ]);
+        // L'inscription doit appartenir à un enfant de ce parent
+        $inscription = DB::table('inscriptions')
+            ->join('enfants', 'inscriptions.enfant_id', '=', 'enfants.id')
+            ->where('inscriptions.id', $donnees['inscription_id'])
+            ->where('enfants.tuteur_id', $utilisateur->id)
+            ->select('inscriptions.*')
+            ->first();
 
-    if (empty($donnees['tranche_id']) && empty($donnees['frais_id'])) {
-        return response()->json([
-            'message' => 'Vous devez choisir une tranche ou un article.'
-        ], 422);
-    }
+        if (!$inscription) {
+            return response()->json(['message' => 'Cet enfant n’est pas rattaché à votre compte.'], 403);
+        }
+        // Paiement d'un article (frais généraux)
+        if (empty($donnees['tranche_id'])) {
+            $cycleId = DB::table('classes')->where('id', $inscription->classe_id)->value('cycle_id');
+            $article = DB::table('frais')
+                ->where('id', $donnees['frais_id'])
+                ->where('type', 'general')
+                ->first();
 
-    $inscription = DB::table('inscriptions')
-        ->join('enfants', 'inscriptions.enfant_id', '=', 'enfants.id')
-        ->where('inscriptions.id', $donnees['inscription_id'])
-        ->where('enfants.tuteur_id', $utilisateur->id)
-        ->select('inscriptions.*')
-        ->first();
+            if (!$article
+                || $article->annee_scolaire_id != $inscription->annee_scolaire_id
+                || $article->cycle_id != $cycleId) {
+                return response()->json(['message' => 'Article introuvable pour cet enfant.'], 422);
+            }
 
-    if (!$inscription) {
-        return response()->json([
-            'message' => 'Cet enfant n’est pas rattaché à votre compte.'
-        ], 403);
-    }
+            $dejaPaye = DB::table('paiements')
+                ->where('inscription_id', $inscription->id)
+                ->where('frais_id', $article->id)
+                ->whereNull('tranche_id')
+                ->where('statut', 'valide')
+                ->sum('montant');
 
-    if (!empty($donnees['tranche_id'])) {
+            $reste = $article->montant - $dejaPaye;
+            if ($reste <= 0) {
+                return response()->json(['message' => 'Cet article est déjà payé.'], 422);
+            }
+
+            $id = DB::table('paiements')->insertGetId([
+                'inscription_id'        => $inscription->id,
+                'frais_id'              => $article->id,
+                'tranche_id'            => null,
+                'montant'               => $reste,
+                'mode'                  => 'momo',
+                'operateur'             => $donnees['operateur'],
+                'numero_momo'           => $donnees['numero_momo'],
+                'reference_transaction' => 'MOMO-' . strtoupper(Str::random(10)),
+                'statut'                => 'en_attente',
+                'created_at'            => now(),
+                'updated_at'            => now(),
+            ]);
+
+            return response()->json(DB::table('paiements')->find($id), 201);
+        }
         $tranche = DB::table('tranches')
             ->join('frais', 'tranches.frais_id', '=', 'frais.id')
             ->where('tranches.id', $donnees['tranche_id'])
-            ->where('frais.annee_scolaire_id', $inscription->annee_scolaire_id)
+            ->select('tranches.*', 'frais.annee_scolaire_id')
             ->first();
 
-        if (!$tranche) {
-            return response()->json([
-                'message' => 'Cette tranche ne correspond pas à cette inscription.'
-            ], 422);
+        if ($tranche->annee_scolaire_id != $inscription->annee_scolaire_id) {
+            return response()->json(['message' => 'Cette tranche ne correspond pas à l’année de l’inscription.'], 422);
         }
-
-        $fraisId = $tranche->frais_id;
 
         $dejaPaye = DB::table('paiements')
             ->where('inscription_id', $inscription->id)
@@ -252,67 +258,26 @@ class PaiementController extends Controller
             ->sum('montant');
 
         $reste = $tranche->montant - $dejaPaye;
-
-    } else {
-        $article = DB::table('frais')
-            ->join('enfants', 'enfants.id', '=', DB::raw(
-                '(SELECT enfant_id FROM inscriptions WHERE inscriptions.id = ' . (int) $inscription->id . ')'
-            ))
-            ->where('frais.id', $donnees['frais_id'])
-            ->where('frais.type', 'general')
-            ->where('frais.annee_scolaire_id', $inscription->annee_scolaire_id)
-            ->first(['frais.*']);
-
-        if (!$article) {
-            return response()->json([
-                'message' => 'Article introuvable pour cette inscription.'
-            ], 422);
+        if ($reste <= 0) {
+            return response()->json(['message' => 'Cette tranche est déjà payée.'], 422);
         }
 
-        $cycleId = DB::table('classes')
-            ->where('id', $inscription->classe_id)
-            ->value('cycle_id');
+        $id = DB::table('paiements')->insertGetId([
+            'inscription_id'        => $inscription->id,
+            'frais_id'              => $tranche->frais_id,
+            'tranche_id'            => $tranche->id,
+            'montant'               => $reste,
+            'mode'                  => 'momo',
+            'operateur'             => $donnees['operateur'],
+            'numero_momo'           => $donnees['numero_momo'],
+            'reference_transaction' => 'MOMO-' . strtoupper(Str::random(10)),
+            'statut'                => 'en_attente',
+            'created_at'            => now(),
+            'updated_at'            => now(),
+        ]);
 
-        if ($article->cycle_id != $cycleId) {
-            return response()->json([
-                'message' => 'Cet article ne correspond pas au cycle de cet enfant.'
-            ], 422);
-        }
-
-        $fraisId = $article->id;
-
-        $dejaPaye = DB::table('paiements')
-            ->where('inscription_id', $inscription->id)
-            ->where('frais_id', $fraisId)
-            ->whereNull('tranche_id')
-            ->where('statut', 'valide')
-            ->sum('montant');
-
-        $reste = $article->montant - $dejaPaye;
+        return response()->json(DB::table('paiements')->find($id), 201);
     }
-
-    if ($reste <= 0) {
-        return response()->json([
-            'message' => 'Cet élément est déjà payé.'
-        ], 422);
-    }
-
-    $id = DB::table('paiements')->insertGetId([
-        'inscription_id' => $inscription->id,
-        'frais_id' => $fraisId,
-        'tranche_id' => $donnees['tranche_id'] ?? null,
-        'montant' => $reste,
-        'mode' => 'momo',
-        'operateur' => $donnees['operateur'],
-        'numero_momo' => $donnees['numero_momo'],
-        'reference_transaction' => 'MOMO-' . strtoupper(Str::random(10)),
-        'statut' => 'en_attente',
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
-
-    return response()->json(DB::table('paiements')->find($id), 201);
-}
 
     // POST /api/paiements/{id}/confirmer  -> SIMULATION de la réponse de l'opérateur MoMo
     // Corps facultatif : {"resultat": "valide"} ou {"resultat": "echoue"} pour forcer le résultat (démo).

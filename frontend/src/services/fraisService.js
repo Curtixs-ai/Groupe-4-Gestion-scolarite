@@ -25,14 +25,11 @@ export async function enregistrerTarifsApi(tarifs) {
   await api.put('/frais/tarifs', { tarifs })
 }
 
-export const lireArticlesApi = () =>
-  api.get('/frais/articles').then((r) => r.data)
-
-export const creerArticleApi = (donnees) =>
-  api.post('/frais/articles', donnees).then((r) => r.data)
-
-export const modifierArticleApi = (id, donnees) =>
-  api.put('/frais/articles/' + id, donnees).then((r) => r.data)
-
-export const supprimerArticleApi = (id) =>
-  api.delete('/frais/articles/' + id).then((r) => r.data)
+export const lireArticlesApi = () => api.get('/frais/articles').then((r) => r.data)
+export const creerArticleApi = (donnees) => api.post('/frais/articles', donnees).then((r) => r.data)
+export const modifierArticleApi = (id, donnees) => api.put('/frais/articles/' + id, donnees).then((r) => r.data)
+export const supprimerArticleApi = (id) => api.delete('/frais/articles/' + id).then((r) => r.data)
+export async function lireSuiviArticlesApi() {
+  const { data } = await api.get('/frais/articles/suivi')
+  return data
+}

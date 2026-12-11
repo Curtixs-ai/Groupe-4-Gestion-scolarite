@@ -1,10 +1,6 @@
 import { createContext, useContext, useState } from 'react'
 import { parentsApi } from '../services/parents'
-
-const PERSONNEL = [
-  { email: 'comptable@edugestion.bj', password: 'comptable123', nom: 'Comptable', role: 'comptable' },
-  { email: 'admin@edugestion.bj', password: 'admin123', nom: 'Administrateur', role: 'administrateur' },
-]
+import api from '../services/api'
 
 const AuthContext = createContext(null)
 
@@ -12,7 +8,9 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('user'))
-      if (localStorage.getItem('token') === 'simule') {
+      const token = localStorage.getItem('token')
+      // anciennes sessions simulées : on les efface
+      if (token === 'simule' || token === 'simulation-personnel') {
         localStorage.removeItem('token'); localStorage.removeItem('user')
         return null
       }
@@ -39,18 +37,17 @@ export function AuthProvider({ children }) {
     return saveSession(res.data)
   }
 
-  // L'authentification du personnel reste gérée par la partie 1.
+  // Connexion du personnel (comptable / administrateur) : vraie authentification via l'API
   const loginStaff = async (email, password) => {
-    const staff = PERSONNEL.find((x) => x.email === email && x.password === password)
-    if (!staff) throw new Error('Email ou mot de passe incorrect.')
-    const data = { token: 'simulation-personnel', user: { nom: staff.nom, email: staff.email, role: staff.role } }
-    return saveSession(data)
+    const res = await api.post('/personnel/login', { email, password })
+    return saveSession(res.data)
   }
 
   const logout = () => {
     const estParent = user?.role === 'parent'
     const token = localStorage.getItem('token')
     if (estParent && token) parentsApi.logout(token).catch(() => {})
+    if (!estParent && token) api.post('/personnel/logout', null, { headers: { Authorization: 'Bearer ' + token } }).catch(() => {})
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     setUser(null)

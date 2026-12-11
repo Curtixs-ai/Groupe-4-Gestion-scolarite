@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { BarChart3, Users, CheckCircle, Clock, XCircle, Printer, Download, RefreshCw } from 'lucide-react'
 import Banniere from '../components/Banniere'
-import { cyclesExemples, classesStats, paiementsStats, montant } from '../data/exemples'
+import { montant } from '../data/exemples'
+import { lireStatistiquesApi } from '../services/StatistiquesService'
 
 const MOIS = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc']
 const PERIODES = [
@@ -15,6 +16,9 @@ const TYPES = [
   { id: 'general', nom: 'Frais généraux', couleur: 'var(--orange)' },
 ]
 
+const maintenant = new Date()
+const COURANT = (maintenant.getFullYear() - 2025) * 12 + maintenant.getMonth() + 1
+
 const libelleMois = (m) => MOIS[(11 + m) % 12] + ' ' + (2024 + Math.floor((11 + m) / 12))
 const somme = (liste) => liste.reduce((s, p) => s + p.montant, 0)
 const estValide = (p) => p.statut === 'valide'
@@ -27,7 +31,14 @@ const taux = (liste) => {
 
 export default function Statistiques() {
   const [nbMois, setNbMois] = useState(12)
-  const [moisChoisi, setMoisChoisi] = useState(23)
+  const [moisChoisi, setMoisChoisi] = useState(COURANT)
+  const [donnees, setDonnees] = useState({ cycles: [], classes: [], paiements: [] })
+  const cyclesExemples = donnees.cycles
+  const classesStats = donnees.classes
+  const paiementsStats = donnees.paiements
+
+  const charger = () => lireStatistiquesApi().then(setDonnees).catch(() => {})
+  useEffect(() => { charger() }, [])
   // Choix en cours dans les listes, et filtres réellement appliqués (bouton Actualiser)
   const [classeSel, setClasseSel] = useState('')
   const [typeSel, setTypeSel] = useState('')
@@ -37,6 +48,7 @@ export default function Statistiques() {
   const actualiser = () => {
     setFiltres({ classe: classeSel, type: typeSel })
     setMisAJour(new Date())
+    charger()
   }
 
   const lignes = paiementsStats.filter(
@@ -51,7 +63,7 @@ export default function Statistiques() {
 
   // Évolution : montants encaissés par mois
   const mois = Array.from({ length: nbMois }, (_, i) => {
-    const m = 24 - nbMois + i
+    const m = COURANT - nbMois + 1 + i
     const duMois = valides.filter((p) => p.mois === m)
     return { m, total: somme(duMois), nb: duMois.length }
   })

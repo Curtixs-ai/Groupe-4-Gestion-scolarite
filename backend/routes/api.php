@@ -6,9 +6,12 @@ use App\Http\Controllers\RemboursementController;
 use App\Http\Controllers\SoldeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PersonnelController;
+use App\Http\Controllers\StatistiquesAdminController;
 use App\Http\Controllers\Api\PersonnelAuthController;
 
-
+Route::post('/personnel/login', [PersonnelController::class, 'login']);
+// Route de la branche d'Igor (même rôle, gardée pour compatibilité)
 Route::post('/login-personnel', [PersonnelAuthController::class, 'login']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/remboursements', [RemboursementController::class, 'index']);
@@ -20,18 +23,25 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/paiements', [PaiementController::class, 'store']);
     Route::get('/paiements/{id}', [PaiementController::class, 'show'])->whereNumber('id');
     Route::post('/paiements/{id}/confirmer', [PaiementController::class, 'confirmer'])->whereNumber('id');
+    Route::post('/personnel/logout', [PersonnelController::class, 'logout']);
+    Route::get('/frais/articles/suivi', [FraisController::class, 'suiviArticles']);
+    Route::get('/statistiques', [StatistiquesAdminController::class, 'index']);
+
+    // Partie 3 : frais
+    Route::get('/frais', [FraisController::class, 'index']);
+    Route::post('/frais', [FraisController::class, 'store']);
+    Route::put('/frais/tarifs', [FraisController::class, 'enregistrerTarifs']);
+    Route::post('/frais/{frais}/tranches', [FraisController::class, 'storeTranche']);
+    Route::get('/inscriptions/{inscription}/solde', [SoldeController::class, 'show']);
+    Route::get('/frais/articles', [FraisController::class, 'articles']);
+    Route::post('/frais/articles', [FraisController::class, 'storeArticle']);
+    Route::put('/frais/articles/{frais}', [FraisController::class, 'updateArticle']);
+    Route::delete('/frais/articles/{frais}', [FraisController::class, 'destroyArticle']);
 });
 
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
-
-// Partie 3 : frais
-Route::get('/frais', [FraisController::class, 'index']);
-Route::post('/frais', [FraisController::class, 'store']);
-Route::put('/frais/tarifs', [FraisController::class, 'enregistrerTarifs']);
-Route::post('/frais/{frais}/tranches', [FraisController::class, 'storeTranche']);
-Route::get('/inscriptions/{inscription}/solde', [SoldeController::class, 'show']);
 
 /*
 |--------------------------------------------------------------------------
@@ -45,5 +55,4 @@ Route::get('/inscriptions/{inscription}/solde', [SoldeController::class, 'show']
 
 require __DIR__.'/partie2.php';
 require __DIR__.'/partie7.php';
-
 require __DIR__.'/partie_comptable.php';
