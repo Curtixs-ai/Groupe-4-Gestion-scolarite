@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             PersonnelSeeder::class,
             AnneeScolaireSeeder::class,
             RappelSeeder::class,
+            DemoSeeder::class,
         ]);
     }
 }
