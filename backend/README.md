@@ -49,8 +49,8 @@ Ne jamais lancer `migrate:fresh` sur une base qui contient des données à garde
 
 | Rôle | Identifiant | Mot de passe |
 |---|---|---|
-| Comptable | À COMPLÉTER | À COMPLÉTER |
-| Administrateur | À COMPLÉTER | À COMPLÉTER |
+| Comptable | comptable@edugestion.bj | comptable123 |
+| Administrateur | admin@edugestion.bj | admin123 |
 | Parent | à créer depuis la page d'inscription du site | choisi à l'inscription |
 
 Pour tester le paiement : se connecter en parent, ajouter un enfant sur l'année scolaire courante, puis ouvrir « Mes paiements ».
