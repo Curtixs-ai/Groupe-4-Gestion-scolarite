@@ -1,10 +1,21 @@
+import { useEffect, useState } from 'react'
 import { Wallet } from 'lucide-react'
 import Banniere from '../components/Banniere'
-import { lireTarifs } from '../data/tarifs'
 import { montant } from '../data/exemples'
+import { lireTarifsApi } from '../services/fraisService'
 
 export default function ComptableFrais() {
-  const tarifs = lireTarifs()
+  const [tarifs, setTarifs] = useState([])
+  const [erreur, setErreur] = useState('')
+  const [charge, setCharge] = useState(false)
+
+  useEffect(() => {
+    lireTarifsApi()
+      .then(setTarifs)
+      .catch(() => setErreur('Impossible de charger les frais.'))
+      .finally(() => setCharge(true))
+  }, [])
+
   const fixes = tarifs.filter((t) => Number(t.scolarite) > 0).length
 
   const parTranche = (t) => {
@@ -21,11 +32,12 @@ export default function ComptableFrais() {
       />
 
       <div className="hist-stats">
-       <div className="hist-stat"><span>Cycles au total</span><strong>{tarifs.length}</strong></div>
-<div className="hist-stat"><span>Cycles avec frais fixés</span><strong>{fixes} / {tarifs.length}</strong></div>
+        <div className="hist-stat"><span>Cycles au total</span><strong>{tarifs.length}</strong></div>
+        <div className="hist-stat"><span>Cycles avec frais fixés</span><strong>{fixes} / {tarifs.length}</strong></div>
       </div>
 
-      {fixes === 0 && (
+      {erreur && <p className="message-erreur">{erreur}</p>}
+      {charge && !erreur && fixes === 0 && (
         <p className="message-erreur">
           L'administrateur n'a pas encore fixé les tarifs.
         </p>

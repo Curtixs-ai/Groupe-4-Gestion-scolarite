@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PersonnelController;
 use App\Http\Controllers\StatistiquesAdminController;
 use App\Http\Controllers\Api\PersonnelAuthController;
+use App\Http\Controllers\ClasseController; 
 
 Route::post('/personnel/login', [PersonnelController::class, 'login']);
 // Route de la branche d'Igor (même rôle, gardée pour compatibilité)
@@ -26,6 +27,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/personnel/logout', [PersonnelController::class, 'logout']);
     Route::get('/frais/articles/suivi', [FraisController::class, 'suiviArticles']);
     Route::get('/statistiques', [StatistiquesAdminController::class, 'index']);
+    Route::get('/classes/effectifs', [ClasseController::class, 'effectifs']);
 
     // Partie 3 : frais
     Route::get('/frais', [FraisController::class, 'index']);

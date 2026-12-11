@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react'
 import { Wallet, Save } from 'lucide-react'
 import Banniere from '../components/Banniere'
-import { lireTarifs, enregistrerTarifs } from '../data/tarifs'
-import { montant } from '../data/exemples'
 import { lireTarifsApi, enregistrerTarifsApi } from '../services/fraisService'
+import { montant } from '../data/exemples'
 import ArticlesFrais from '../components/ArticlesFrais'
 
 export default function AdminFrais() {

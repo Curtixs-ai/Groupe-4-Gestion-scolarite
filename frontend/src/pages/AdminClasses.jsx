@@ -1,33 +1,36 @@
-import { enfants } from '../data/exemples'
-
-const CYCLES = [
-  { nom: 'Primaire', classes: ['CI', 'CP', 'CE1', 'CE2', 'CM1', 'CM2'] },
-  { nom: 'Secondaire général - 1er cycle', classes: ['6ème', '5ème', '4ème', '3ème'] },
-  { nom: 'Secondaire général - 2nd cycle', classes: ['2nde', '1ère', 'Terminale'] },
-]
-
-// '6ème A' devient '6ème'
-const niveau = (classe) => classe.replace(/ [A-Z]$/, '')
+import { useEffect, useState } from 'react'
+import api from '../services/api'
 
 export default function AdminClasses() {
-  const effectif = (nomClasse) =>
-    enfants.filter((e) => niveau(e.classe) === nomClasse).length
+  const [cycles, setCycles] = useState([])
+  const [erreur, setErreur] = useState('')
+
+  useEffect(() => {
+    api
+      .get('/classes/effectifs')
+      .then((res) => setCycles(res.data))
+      .catch(() => setErreur('Impossible de charger les classes.'))
+  }, [])
+
+  const total = cycles.reduce((n, c) => n + c.classes.length, 0)
 
   return (
     <div>
       <h1>Classes</h1>
       <p className="cls-intro">
-        {CYCLES.reduce((n, c) => n + c.classes.length, 0)} classes réparties en {CYCLES.length} cycles.
+        {total} classes réparties en {cycles.length} cycles.
       </p>
 
-      {CYCLES.map((cycle) => (
-        <section key={cycle.nom} className="cls-cycle">
-          <h2>{cycle.nom}</h2>
+      {erreur && <p className="message-erreur">{erreur}</p>}
+
+      {cycles.map((cycle) => (
+        <section key={cycle.cycle} className="cls-cycle">
+          <h2>{cycle.cycle}</h2>
           <div className="cls-grille">
             {cycle.classes.map((c) => (
-              <div key={c} className="cls-carte">
-                <strong>{c}</strong>
-                <span>{effectif(c)} enfant(s)</span>
+              <div key={c.id} className="cls-carte">
+                <strong>{c.nom}</strong>
+                <span>{c.effectif} enfant(s)</span>
               </div>
             ))}
           </div>

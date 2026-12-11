@@ -7,6 +7,7 @@ use App\Models\Enfant;
 use App\Models\Inscription;
 use App\Models\Tuteur;
 use App\Services\NotificationService;
+use App\Services\SoldeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -325,12 +326,50 @@ class ParentController extends Controller
     {
         $inscription = $enfant->inscriptions->sortByDesc('created_at')->first();
         $classe = $inscription?->classe?->libelle;
+
+        $paye = $reste = $echeance = null;
+        if ($inscription && $inscription->classe) {
+            $solde = app(SoldeService::class)->calculer($inscription);
+            $paye = (int) $solde['total_paye'];
+            $reste = (int) $solde['reste_a_payer'];
+            $echeance = $this->prochaineEcheance($inscription);
+        }
+
         return [
             'id' => $enfant->id, 'matricule' => $enfant->matricule, 'nom' => $enfant->nom,
             'prenom' => $enfant->prenom, 'date_naissance' => $enfant->date_naissance?->format('Y-m-d'),
             'classe' => $classe, 'statut' => $inscription?->statut,
             'inscrit_le' => $inscription?->created_at?->toDateString(),
-            'paye' => null, 'reste' => null, 'echeance' => null, 'etat' => null,
+            'paye' => $paye, 'reste' => $reste, 'echeance' => $echeance, 'etat' => null,
         ];
+    }
+
+    // Date limite de la première tranche de scolarité pas encore entièrement payée
+    private function prochaineEcheance(Inscription $inscription): ?string
+    {
+        $tranches = DB::table('tranches')
+            ->join('frais', 'frais.id', '=', 'tranches.frais_id')
+            ->where('frais.annee_scolaire_id', $inscription->annee_scolaire_id)
+            ->where('frais.cycle_id', $inscription->classe->cycle_id)
+            ->where('frais.type', 'scolarite')
+            ->select('tranches.id', 'tranches.montant', 'tranches.date_limite')
+            ->orderBy('tranches.numero')
+            ->get();
+
+        $payes = DB::table('paiements')
+            ->where('inscription_id', $inscription->id)
+            ->where('statut', 'valide')
+            ->whereNotNull('tranche_id')
+            ->select('tranche_id', DB::raw('SUM(montant) as total'))
+            ->groupBy('tranche_id')
+            ->pluck('total', 'tranche_id');
+
+        foreach ($tranches as $t) {
+            if (($payes[$t->id] ?? 0) < $t->montant && $t->date_limite) {
+                return \Carbon\Carbon::parse($t->date_limite)->format('d/m/Y');
+            }
+        }
+
+        return null;
     }
 }
